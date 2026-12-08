@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# temporary files & unused backup/source images
+*.tmp
+*.bak
+public/images/profile-backup.png
+public/images/profile.png
+public/images/profile-new.jpg
