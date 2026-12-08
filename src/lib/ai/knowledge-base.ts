@@ -1,6 +1,7 @@
 import { aboutConfig } from "@/data/about";
 import { educationItems } from "@/data/education";
-import { featuredProjects } from "@/data/projects";
+import { engineeringHighlights } from "@/data/engineering";
+import { allProjects } from "@/data/projects";
 import { researchItems } from "@/data/research";
 import { siteConfig } from "@/data/site";
 import { skillGroups } from "@/data/skills";
@@ -8,12 +9,13 @@ import type { KnowledgeDocument } from "@/lib/ai/types";
 
 /**
  * Builds the verified portfolio knowledge base directly from existing
- * configuration files so there is zero data duplication or fabrication.
+ * configuration files (and verified resume details) without exposing
+ * private identifiers such as phone numbers or student roll IDs.
  */
 export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
   const docs: KnowledgeDocument[] = [];
 
-  // 1. Personal Introduction & Overview
+  // 1. Personal Introduction, Experience & Accomplishment
   docs.push({
     id: "about-rahul-kumar",
     title: "About Rahul Kumar",
@@ -26,20 +28,24 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
       "about",
       "bio",
       "engineer",
+      "developer",
+      "fullstack",
       "research",
-      "enthusiast",
       "iiit",
       "lucknow",
-      "interests",
+      "teaching",
+      "assistant",
+      "jam",
+      "rank",
     ],
     content: [
       `Name: ${siteConfig.name}`,
       `Role: ${siteConfig.title}`,
       `Summary: ${siteConfig.description}`,
       ...aboutConfig.paragraphs,
-      `Focus Areas: ${aboutConfig.focusAreas
-        .map((area) => `${area.title} (${area.description})`)
-        .join("; ")}`,
+      `Academic Experience: ${aboutConfig.experience.role} at ${aboutConfig.experience.organization} (${aboutConfig.experience.period}, ${aboutConfig.experience.location}) — ${aboutConfig.experience.highlights.join(" ")}`,
+      `Accomplishment: ${aboutConfig.accomplishment.title} — ${aboutConfig.accomplishment.detail}`,
+      `Capabilities: ${engineeringHighlights.map((c) => c.title).join(", ")}`,
     ].join("\n"),
   });
 
@@ -47,6 +53,7 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
   for (const edu of educationItems) {
     const periodLine = edu.period ? `Duration: ${edu.period}` : null;
     const shortLine = edu.shortName ? `Short Name: ${edu.shortName}` : null;
+    const gradeLine = edu.grade ? `Grade: ${edu.grade}` : null;
     docs.push({
       id: `education-${edu.id}`,
       title: `${edu.degree} in ${edu.field}`,
@@ -60,6 +67,7 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
         "academic",
         "study",
         "background",
+        "cgpa",
         edu.degree.toLowerCase(),
         edu.field.toLowerCase(),
         edu.institution.toLowerCase(),
@@ -71,6 +79,7 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
         `Institution: ${edu.institution}`,
         shortLine,
         periodLine,
+        gradeLine,
         `Status: ${edu.status}`,
         `Highlights: ${edu.highlights.join("; ")}`,
       ]
@@ -79,7 +88,7 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
     });
   }
 
-  // 3. Technical Skills (grouped by category)
+  // 3. Technical Skills (6 categories)
   for (const group of skillGroups) {
     docs.push({
       id: `skills-${group.id}`,
@@ -106,8 +115,8 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
     });
   }
 
-  // 4. Featured Projects
-  for (const project of featuredProjects) {
+  // 4. All Verified Projects (Flagship, Featured & Additional)
+  for (const project of allProjects) {
     const links = [
       project.repoUrl ? `GitHub: ${project.repoUrl}` : null,
       project.demoUrl ? `Live Demo: ${project.demoUrl}` : null,
@@ -117,25 +126,53 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
       id: `project-${project.id}`,
       title: project.title,
       category: "projects",
-      sectionHref: "#projects",
+      sectionHref: `/projects/${project.id}`,
       keywords: [
         "project",
         "projects",
         "built",
         "build",
+        "architecture",
+        "case",
+        "study",
         project.title.toLowerCase(),
         project.tagline.toLowerCase(),
         ...project.tags.map((t) => t.toLowerCase()),
       ],
       content: [
-        `Project: ${project.title} (${project.tagline})`,
+        `Project: ${project.title} (${project.tagline})${project.badge ? ` [${project.badge}]` : ""}`,
+        `Case Study URL: /projects/${project.id}`,
         `Description: ${project.description}`,
+        project.businessUseCase ? `Use Case: ${project.businessUseCase}` : null,
         `Problem Statement: ${project.problemStatement}`,
         `Proposed Solution: ${project.proposedSolution}`,
+        project.architectureSummary
+          ? `Architecture: ${project.architectureSummary}`
+          : null,
+        project.frontendImplementation
+          ? `Frontend: ${project.frontendImplementation}`
+          : null,
+        project.backendImplementation
+          ? `Backend: ${project.backendImplementation}`
+          : null,
+        project.aiIntegration
+          ? `AI & LLM Integration: ${project.aiIntegration}`
+          : null,
+        project.databaseArchitecture
+          ? `Database & Storage: ${project.databaseArchitecture}`
+          : null,
+        project.aiCapabilities
+          ? `AI Capabilities: ${project.aiCapabilities.join("; ")}`
+          : null,
+        project.adminCapabilities
+          ? `Admin/Seller Portals: ${project.adminCapabilities.join("; ")}`
+          : null,
         `Key Features: ${project.keyFeatures.join("; ")}`,
         `Technology Stack: ${project.tags.join(", ")}`,
         ...links,
-      ].join("\n"),
+      ]
+        .filter(Boolean)
+        .join("\n"),
     });
   }
 
@@ -151,12 +188,13 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
       "publications",
       "experiments",
       "nlp",
-      "mlops",
+      "rag",
+      "agentic",
       "inference",
       "explore",
     ],
     content: [
-      "Note: No formal published papers are listed yet; the following reflects active research interests and ongoing exploration.",
+      "Note: No formal published papers are listed yet; the following reflects active research interests and ongoing engineering exploration.",
       ...researchItems.map(
         (item) =>
           `${item.title} [${item.status}]: ${item.summary} (Tags: ${item.focusTags.join(", ")})`
@@ -176,17 +214,22 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
       "reach",
       "github",
       "linkedin",
+      "leetcode",
+      "coding",
+      "dsa",
       "social",
       "resume",
       "cv",
+      "download",
       "hire",
       "connect",
     ],
     content: [
-      `Email: ${siteConfig.socials.email ?? "Not configured"}`,
-      `GitHub: ${siteConfig.socials.githubUrl ?? "Not configured"}`,
-      `LinkedIn: ${siteConfig.socials.linkedinUrl ?? "Not configured"}`,
-      `Resume PDF: ${siteConfig.resumeUrl ?? "Not yet attached (configurable in portfolio settings)"}`,
+      `Email: ${siteConfig.socials.email}`,
+      `GitHub: ${siteConfig.socials.githubUrl}`,
+      `LinkedIn: ${siteConfig.socials.linkedinUrl}`,
+      `LeetCode: ${siteConfig.socials.leetcodeUrl}`,
+      `Resume PDF Download/Preview: ${siteConfig.resumeUrl}`,
     ].join("\n"),
   });
 

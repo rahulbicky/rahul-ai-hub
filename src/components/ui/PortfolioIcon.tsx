@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Bot,
   Box,
   BrainCircuit,
@@ -8,8 +9,11 @@ import {
   Database,
   FlaskConical,
   GitBranch,
+  Globe,
   Layers,
   MessageSquareCode,
+  Server,
+  ShieldCheck,
   Sparkles,
   Terminal,
   Workflow,
@@ -32,6 +36,10 @@ const ICON_MAP = {
   workflow: Workflow,
   gitBranch: GitBranch,
   box: Box,
+  server: Server,
+  shield: ShieldCheck,
+  globe: Globe,
+  barChart: BarChart3,
 } as const;
 
 interface PortfolioIconProps extends LucideProps {

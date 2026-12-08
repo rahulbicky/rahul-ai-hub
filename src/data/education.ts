@@ -7,11 +7,14 @@ export const educationItems: EducationItem[] = [
     field: "Artificial Intelligence and Machine Learning",
     institution: "Indian Institute of Information Technology, Lucknow",
     shortName: "IIIT Lucknow",
-    period: "August 2026 - July 2027",
+    location: "Lucknow, India",
+    period: "2025 – 2027",
+    grade: "CGPA: 7.2",
     status: "Currently Pursuing",
+    logoPath: "/images/iiit-lucknow-logo.png",
     highlights: [
-      "Specializing in Artificial Intelligence, Machine Learning, Deep Learning, and Natural Language Processing",
-      "Exploring Generative AI and deploying intelligent applications on the cloud",
+      "Teaching Assistant (2025 – Present): Conducting tutorials in Machine Learning, Deep Learning, and Probability & Statistics",
+      "Specializing in Multi-Agent AI Systems, Retrieval-Augmented Generation (RAG), NLP, and Cloud AI deployment",
     ],
   },
   {
@@ -19,10 +22,14 @@ export const educationItems: EducationItem[] = [
     degree: "Bachelor of Science (B.Sc.)",
     field: "Mathematics",
     institution: "Sido Kanhu Murmu University, Dumka",
+    location: "Dumka, India",
     period: null,
+    grade: "CGPA: 7.24",
     status: "Completed",
+    logoPath: null,
     highlights: [
-      "Strong mathematical foundation supporting machine learning, optimization, and analytical problem solving",
+      "Qualified IIT JAM 2025 (Mathematics) with All India Rank 1123",
+      "Mathematical foundation in linear algebra, probability, calculus, and optimization for ML/DL",
     ],
   },
 ];

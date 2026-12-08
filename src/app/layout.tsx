@@ -1,6 +1,9 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { siteConfig } from "@/data/site";
 import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
 
@@ -61,13 +64,50 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: siteConfig.name,
+    url: SITE_URL,
+    jobTitle: siteConfig.title,
+    email: `mailto:${siteConfig.socials.email}`,
+    affiliation: {
+      "@type": "CollegeOrUniversity",
+      name: siteConfig.college.name,
+    },
+    sameAs: [
+      siteConfig.socials.githubUrl,
+      siteConfig.socials.linkedinUrl,
+      siteConfig.socials.leetcodeUrl,
+    ],
+  };
+
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: `${siteConfig.name} — AI/ML Portfolio`,
+    url: SITE_URL,
+    author: {
+      "@type": "Person",
+      name: siteConfig.name,
+    },
+  };
+
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([personJsonLd, websiteJsonLd]),
+          }}
+        />
         <MotionProvider>{children}</MotionProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

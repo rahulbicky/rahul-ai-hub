@@ -1,11 +1,23 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { AlertCircle, Info, Mail, Send } from "lucide-react";
+import {
+  AlertCircle,
+  Download,
+  Eye,
+  Info,
+  Mail,
+  Send,
+} from "lucide-react";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { Container } from "@/components/ui/Container";
+import { ResumeModal } from "@/components/ui/ResumeModal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { GitHubIcon, LinkedInIcon } from "@/components/ui/SocialIcons";
+import {
+  GitHubIcon,
+  LeetCodeIcon,
+  LinkedInIcon,
+} from "@/components/ui/SocialIcons";
 import { siteConfig } from "@/data/site";
 
 interface FormErrors {
@@ -18,8 +30,8 @@ interface FormErrors {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Contact section with direct configurable channels and a validated contact form
- * that honestly reports delivery status without simulating backend success.
+ * Contact section with direct email, GitHub, LinkedIn, resume access,
+ * and a validated contact form.
  */
 export function ContactSection() {
   const [name, setName] = useState("");
@@ -28,6 +40,7 @@ export function ContactSection() {
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [validatedNote, setValidatedNote] = useState<string | null>(null);
+  const [resumeOpen, setResumeOpen] = useState(false);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -56,236 +69,237 @@ export function ContactSection() {
       return;
     }
 
-    if (siteConfig.socials.email) {
-      const mailto = `mailto:${encodeURIComponent(
-        siteConfig.socials.email
-      )}?subject=${encodeURIComponent(subject.trim())}&body=${encodeURIComponent(
-        `From: ${name.trim()} (${email.trim()})\n\n${message.trim()}`
-      )}`;
-      window.location.href = mailto;
-      setValidatedNote(
-        "Form validated. Opening your default email client to send directly—no server-side delivery is simulated."
-      );
-    } else {
-      setValidatedNote(
-        "Form validated. Backend message delivery is not yet connected, and no email address is configured in src/data/site.ts yet."
-      );
-    }
+    const mailto = `mailto:${encodeURIComponent(
+      siteConfig.socials.email
+    )}?subject=${encodeURIComponent(subject.trim())}&body=${encodeURIComponent(
+      `From: ${name.trim()} (${email.trim()})\n\n${message.trim()}`
+    )}`;
+    window.location.href = mailto;
+    setValidatedNote(
+      "Form validated. Opening your default email client to send directly—no server-side delivery is simulated."
+    );
   };
 
   return (
-    <section id="contact" className="relative py-14 sm:py-16">
-      <Container className="space-y-10">
-        <FadeIn>
-          <SectionHeading
-            eyebrow="Contact"
-            title="Get in Touch"
-            description="Reach out for AI/ML engineering collaborations, research discussions, or software opportunities."
-          />
-        </FadeIn>
+    <>
+      <section id="contact" className="relative py-14 sm:py-18">
+        <Container className="space-y-10">
+          <FadeIn>
+            <SectionHeading
+              eyebrow="Contact"
+              title="Get in Touch"
+              description="Open to AI/ML engineering roles, full-stack development opportunities, and research collaborations."
+            />
+          </FadeIn>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Direct Channels */}
-          <FadeIn className="lg:col-span-5" delay={0.05}>
-            <div className="glass-panel flex h-full flex-col justify-between rounded-2xl border border-white/10 p-6 space-y-6">
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-white">
-                  Direct Channels
-                </h3>
-                <p className="text-sm leading-relaxed text-gray-400">
-                  Connect via email, GitHub, or LinkedIn. All profile links are
-                  configurable in{" "}
-                  <code className="font-mono text-[#FF7900]">
-                    src/data/site.ts
-                  </code>
-                  .
-                </p>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Direct Channels & Resume */}
+            <FadeIn className="lg:col-span-5" delay={0.05}>
+              <div className="glass-panel flex h-full flex-col justify-between space-y-6 rounded-2xl border border-white/10 p-6">
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-white">
+                    Direct Channels
+                  </h3>
+                  <p className="text-sm leading-relaxed text-slate-400">
+                    Connect directly via email, GitHub, or LinkedIn, or view and
+                    download my resume.
+                  </p>
 
-                <div className="space-y-3 pt-2">
-                  {/* Email */}
-                  {siteConfig.socials.email ? (
+                  <div className="space-y-3 pt-1">
                     <a
                       href={`mailto:${siteConfig.socials.email}`}
-                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-gray-200 transition-colors hover:border-[#FF7900]/50 hover:text-white"
+                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-slate-200 transition-colors hover:border-[#FF7900]/50 hover:text-white"
                     >
                       <Mail className="h-4 w-4 shrink-0 text-[#FF7900]" />
                       <span className="truncate">{siteConfig.socials.email}</span>
                     </a>
-                  ) : (
-                    <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-gray-400">
-                      <Mail className="h-4 w-4 shrink-0 text-[#FF7900]" />
-                      <span>Email configurable in src/data/site.ts</span>
-                    </div>
-                  )}
 
-                  {/* GitHub */}
-                  {siteConfig.socials.githubUrl ? (
                     <a
                       href={siteConfig.socials.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-gray-200 transition-colors hover:border-[#FF7900]/50 hover:text-white"
+                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-slate-200 transition-colors hover:border-[#FF7900]/50 hover:text-white"
                     >
                       <GitHubIcon className="h-4 w-4 shrink-0 text-[#FF7900]" />
                       <span className="truncate">
-                        {siteConfig.socials.githubUrl}
+                        github.com/rahulbicky
                       </span>
                     </a>
-                  ) : (
-                    <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-gray-400">
-                      <GitHubIcon className="h-4 w-4 shrink-0 text-[#FF7900]" />
-                      <span>GitHub URL configurable in src/data/site.ts</span>
-                    </div>
-                  )}
 
-                  {/* LinkedIn */}
-                  {siteConfig.socials.linkedinUrl ? (
                     <a
                       href={siteConfig.socials.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-gray-200 transition-colors hover:border-[#FF7900]/50 hover:text-white"
+                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-slate-200 transition-colors hover:border-[#FF7900]/50 hover:text-white"
                     >
                       <LinkedInIcon className="h-4 w-4 shrink-0 text-[#FF7900]" />
                       <span className="truncate">
-                        {siteConfig.socials.linkedinUrl}
+                        linkedin.com/in/rahul-kumar-a50438381
                       </span>
                     </a>
-                  ) : (
-                    <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-gray-400">
-                      <LinkedInIcon className="h-4 w-4 shrink-0 text-[#FF7900]" />
-                      <span>LinkedIn URL configurable in src/data/site.ts</span>
-                    </div>
-                  )}
+
+                    <a
+                      href={siteConfig.socials.leetcodeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-slate-200 transition-colors hover:border-[#FF7900]/50 hover:text-white"
+                    >
+                      <LeetCodeIcon className="h-4 w-4 shrink-0 text-[#FF7900]" />
+                      <span className="truncate">
+                        leetcode.com/u/rahulbicky_123
+                      </span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5 border-t border-white/10 pt-5">
+                  <button
+                    type="button"
+                    onClick={() => setResumeOpen(true)}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#FF7900]/45 bg-[#FF7900]/10 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:border-[#FF7900] hover:bg-[#FF7900]/20"
+                  >
+                    <Eye className="h-3.5 w-3.5 text-[#FF7900]" />
+                    <span>View Resume</span>
+                  </button>
+                  <a
+                    href={siteConfig.resumeUrl}
+                    download="Rahul_Kumar_Resume.pdf"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF7900] to-[#FF4D00] px-4 py-2.5 text-xs font-semibold text-slate-950 transition-opacity hover:opacity-90"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Download PDF</span>
+                  </a>
                 </div>
               </div>
-            </div>
-          </FadeIn>
+            </FadeIn>
 
-          {/* Validated Contact Form */}
-          <FadeIn className="lg:col-span-7" delay={0.08}>
-            <form
-              noValidate
-              onSubmit={handleSubmit}
-              className="glass-panel rounded-2xl border border-white/10 p-6 space-y-4"
-            >
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* Validated Contact Form */}
+            <FadeIn className="lg:col-span-7" delay={0.08}>
+              <form
+                noValidate
+                onSubmit={handleSubmit}
+                className="glass-panel space-y-4 rounded-2xl border border-white/10 p-6"
+              >
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-xs font-medium text-slate-300"
+                    >
+                      Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your name"
+                      className="w-full rounded-xl border border-white/10 bg-[#080c16] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#FF7900] focus:outline-none"
+                    />
+                    {errors.name && (
+                      <p className="flex items-center gap-1 text-xs text-red-400">
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                        <span>{errors.name}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-email"
+                      className="block text-xs font-medium text-slate-300"
+                    >
+                      Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full rounded-xl border border-white/10 bg-[#080c16] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#FF7900] focus:outline-none"
+                    />
+                    {errors.email && (
+                      <p className="flex items-center gap-1 text-xs text-red-400">
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                        <span>{errors.email}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+
                 <div className="space-y-1.5">
                   <label
-                    htmlFor="contact-name"
-                    className="block text-xs font-medium text-gray-300"
+                    htmlFor="contact-subject"
+                    className="block text-xs font-medium text-slate-300"
                   >
-                    Name
+                    Subject
                   </label>
                   <input
-                    id="contact-name"
+                    id="contact-subject"
                     type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
-                    className="w-full rounded-xl border border-white/10 bg-[#0c0c0f] px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 focus:border-[#FF7900] focus:outline-none"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="AI/ML engineering role, project collaboration, or inquiry"
+                    className="w-full rounded-xl border border-white/10 bg-[#080c16] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#FF7900] focus:outline-none"
                   />
-                  {errors.name && (
+                  {errors.subject && (
                     <p className="flex items-center gap-1 text-xs text-red-400">
                       <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                      <span>{errors.name}</span>
+                      <span>{errors.subject}</span>
                     </p>
                   )}
                 </div>
 
                 <div className="space-y-1.5">
                   <label
-                    htmlFor="contact-email"
-                    className="block text-xs font-medium text-gray-300"
+                    htmlFor="contact-message"
+                    className="block text-xs font-medium text-slate-300"
                   >
-                    Email
+                    Message
                   </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full rounded-xl border border-white/10 bg-[#0c0c0f] px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 focus:border-[#FF7900] focus:outline-none"
+                  <textarea
+                    id="contact-message"
+                    rows={4}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Share a brief note about your opportunity or project..."
+                    className="w-full resize-y rounded-xl border border-white/10 bg-[#080c16] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#FF7900] focus:outline-none"
                   />
-                  {errors.email && (
+                  {errors.message && (
                     <p className="flex items-center gap-1 text-xs text-red-400">
                       <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                      <span>{errors.email}</span>
+                      <span>{errors.message}</span>
                     </p>
                   )}
                 </div>
-              </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="contact-subject"
-                  className="block text-xs font-medium text-gray-300"
-                >
-                  Subject
-                </label>
-                <input
-                  id="contact-subject"
-                  type="text"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Project collaboration, AI/ML role, or inquiry"
-                  className="w-full rounded-xl border border-white/10 bg-[#0c0c0f] px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 focus:border-[#FF7900] focus:outline-none"
-                />
-                {errors.subject && (
-                  <p className="flex items-center gap-1 text-xs text-red-400">
-                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                    <span>{errors.subject}</span>
-                  </p>
+                {validatedNote && (
+                  <div
+                    role="status"
+                    className="flex items-start gap-2.5 rounded-xl border border-[#FF7900]/40 bg-[#FF7900]/10 p-3.5 text-xs leading-relaxed text-slate-200"
+                  >
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7900]" />
+                    <span>{validatedNote}</span>
+                  </div>
                 )}
-              </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="contact-message"
-                  className="block text-xs font-medium text-gray-300"
-                >
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share a brief note about your project or inquiry..."
-                  className="w-full resize-y rounded-xl border border-white/10 bg-[#0c0c0f] px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 focus:border-[#FF7900] focus:outline-none"
-                />
-                {errors.message && (
-                  <p className="flex items-center gap-1 text-xs text-red-400">
-                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                    <span>{errors.message}</span>
-                  </p>
-                )}
-              </div>
-
-              {validatedNote && (
-                <div
-                  role="status"
-                  className="flex items-start gap-2.5 rounded-xl border border-[#FF7900]/40 bg-[#FF7900]/10 p-3.5 text-xs leading-relaxed text-gray-200"
-                >
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7900]" />
-                  <span>{validatedNote}</span>
+                <div className="pt-1">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FF7900] to-[#FF4D00] px-5 py-2.5 text-sm font-semibold text-slate-950 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>Send via Email Client</span>
+                  </button>
                 </div>
-              )}
+              </form>
+            </FadeIn>
+          </div>
+        </Container>
+      </section>
 
-              <div className="pt-1">
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#FF7900] px-5 py-2.5 text-sm font-semibold text-[#080808] shadow-[0_0_24px_rgba(255,121,0,0.32)] transition-all hover:bg-[#ff8c24] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
-                >
-                  <Send className="h-4 w-4" />
-                  <span>Validate &amp; Prepare Message</span>
-                </button>
-              </div>
-            </form>
-          </FadeIn>
-        </div>
-      </Container>
-    </section>
+      <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />
+    </>
   );
 }

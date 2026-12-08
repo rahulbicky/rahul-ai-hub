@@ -2,42 +2,32 @@ import type { AboutConfig } from "@/types/portfolio";
 
 export const aboutConfig: AboutConfig = {
   eyebrow: "About Me",
-  heading: "AI/ML Engineer & Research Enthusiast",
+  heading: "From Mathematical Foundations to Production AI Systems",
   paragraphs: [
-    "I am currently pursuing an M.Sc. in Artificial Intelligence and Machine Learning at IIIT Lucknow, with an academic background in Mathematics.",
-    "My interests include Artificial Intelligence, Machine Learning, Deep Learning, Natural Language Processing, Generative AI and Cloud Computing.",
-    "I enjoy building intelligent applications, exploring emerging technologies and solving real-world problems through AI and software development.",
+    "I am pursuing an M.Sc. in Artificial Intelligence and Machine Learning at IIIT Lucknow (2025–2027), building on an undergraduate background in Mathematics.",
+    "My work focuses on building end-to-end AI applications—combining multi-agent LLM orchestration, retrieval-augmented generation (RAG), and NLP with clean frontend interfaces, FastAPI and Flask backends, PostgreSQL databases, and cloud deployments.",
+    "I enjoy bridging research and engineering: translating machine learning, deep learning, and generative AI concepts into reliable, user-ready software that solves practical problems.",
   ],
-  focusAreas: [
-    {
-      title: "AI & Machine Learning",
-      description:
-        "Designing machine learning systems and applying mathematical foundations to real-world problems.",
-      icon: "brain",
-    },
-    {
-      title: "Deep Learning",
-      description:
-        "Exploring neural network architectures and modern representation learning techniques.",
-      icon: "cpu",
-    },
-    {
-      title: "NLP & Generative AI",
-      description:
-        "Building natural language processing workflows, conversational agents, and generative AI applications.",
-      icon: "message",
-    },
-    {
-      title: "Cloud Computing",
-      description:
-        "Deploying scalable, reliable AI-powered applications and services on the cloud.",
-      icon: "cloud",
-    },
-  ],
-  personalDetails: [
-    { label: "Full Name", value: "Rahul Kumar" },
-    { label: "Institution", value: "IIIT Lucknow" },
-    { label: "Program", value: "M.Sc. in AI & Machine Learning" },
-    { label: "Email", value: "rahulkr18499@gmail.com" },
-  ],
+  experience: {
+    role: "Teaching Assistant",
+    organization: "IIIT Lucknow",
+    period: "2025 – Present",
+    location: "Lucknow, India",
+    highlights: [
+      "Conduct tutorials in Machine Learning, Deep Learning, and Probability & Statistics, covering hypothesis testing, optimization, and neural networks.",
+      "Evaluate assignments and labs, connecting statistical concepts with practical ML/DL implementations in Python.",
+    ],
+    skills: [
+      "Machine Learning",
+      "Deep Learning",
+      "Probability & Statistics",
+      "Optimization",
+      "Neural Networks",
+      "Python",
+    ],
+  },
+  accomplishment: {
+    title: "IIT JAM 2025 (Mathematics)",
+    detail: "All India Rank 1123",
+  },
 };

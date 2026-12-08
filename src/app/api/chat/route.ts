@@ -7,6 +7,10 @@ import { LLMProviderError } from "@/lib/ai/providers/types";
 import { checkRateLimit } from "@/lib/ai/rate-limit";
 import { HybridPortfolioRetriever } from "@/lib/ai/retriever";
 import type { ChatTurn, SourceReference } from "@/lib/ai/types";
+import { SITE_URL } from "@/lib/site-url";
+
+const MAX_BODY_BYTES = 16_384; // 16 KB raw JSON limit
+const MAX_TOTAL_INPUT_CHARS = 4_500;
 
 const ChatMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -25,12 +29,44 @@ const ChatRequestSchema = z.object({
   continueFromPartial: z.boolean().optional().default(false),
 });
 
+/**
+ * Extracts client IP preferring Vercel's trusted edge headers before x-forwarded-for.
+ */
 function getClientIp(request: Request): string {
+  const vercelIp = request.headers.get("x-vercel-forwarded-for");
+  if (vercelIp) {
+    return vercelIp.split(",")[0]?.trim() || "vercel-unknown";
+  }
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) {
+    return realIp;
+  }
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     return forwarded.split(",")[0]?.trim() || "unknown";
   }
-  return request.headers.get("x-real-ip")?.trim() || "local";
+  return "local";
+}
+
+/**
+ * Defense-in-depth Origin check when Origin header is present in production.
+ * Note: Origin headers can be omitted or forged by non-browser clients, so this
+ * complements—never replaces—server-side rate limiting and input validation.
+ */
+function isAllowedOrigin(request: Request): boolean {
+  if (process.env.NODE_ENV !== "production") return true;
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+
+  const allowed = new Set<string>([
+    SITE_URL,
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+  ]);
+  if (process.env.VERCEL_URL) {
+    allowed.add(`https://${process.env.VERCEL_URL}`);
+  }
+  return allowed.has(origin.replace(/\/$/, ""));
 }
 
 function encodeSse(payload: Record<string, unknown>): Uint8Array {
@@ -38,6 +74,13 @@ function encodeSse(payload: Record<string, unknown>): Uint8Array {
 }
 
 export async function POST(request: Request) {
+  if (!isAllowedOrigin(request)) {
+    return NextResponse.json(
+      { error: "Forbidden request origin." },
+      { status: 403 }
+    );
+  }
+
   const clientIp = getClientIp(request);
   const rateLimit = await checkRateLimit(clientIp);
 
@@ -57,9 +100,26 @@ export async function POST(request: Request) {
     );
   }
 
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to read request body." },
+      { status: 400 }
+    );
+  }
+
+  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { error: "Request body exceeds maximum allowed size." },
+      { status: 413 }
+    );
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody);
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON request body." },
@@ -79,9 +139,18 @@ export async function POST(request: Request) {
   }
 
   const { messages, continueFromPartial } = parsed.data;
-  const lastMessage = messages[messages.length - 1];
+  const totalChars = messages.reduce((sum, m) => sum + m.content.length, 0);
+  if (totalChars > MAX_TOTAL_INPUT_CHARS) {
+    return NextResponse.json(
+      {
+        error:
+          "Conversation context exceeds total character limit. Please clear the chat to continue.",
+      },
+      { status: 400 }
+    );
+  }
 
-  // Find the active user query (either the latest message, or the preceding user turn when continuing)
+  const lastMessage = messages[messages.length - 1];
   const lastUserMessage = [...messages]
     .reverse()
     .find((m) => m.role === "user");
@@ -100,7 +169,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Enforce 1000-char limit on user messages
   if (lastUserMessage.content.length > 1000) {
     return NextResponse.json(
       { error: "User message exceeds maximum length of 1000 characters." },
@@ -108,7 +176,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Defense-in-depth prompt injection check
   if (detectPromptInjectionAttempt(lastUserMessage.content)) {
     return NextResponse.json(
       {
@@ -163,14 +230,12 @@ export async function POST(request: Request) {
       };
 
       try {
-        // Stage 1: Understanding
         send({
           type: "status",
           stage: "understanding",
           label: "Understanding your question...",
         });
 
-        // Stage 2: Retrieving portfolio information
         send({
           type: "status",
           stage: "retrieving",
@@ -202,7 +267,6 @@ export async function POST(request: Request) {
           sources,
         });
 
-        // Stage 3: Generating response
         send({
           type: "status",
           stage: "generating",

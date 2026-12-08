@@ -1,67 +1,464 @@
 import type { ProjectItem } from "@/types/portfolio";
 
-export const featuredProjects: ProjectItem[] = [
+export const allProjects: ProjectItem[] = [
   {
-    id: "futurebox",
-    title: "FutureBox",
-    tagline: "Cloud-Based Digital Time Capsule",
+    id: "manasbot",
+    title: "ManasBot",
+    icon: "bot",
+    tagline: "Multi-Tenant AI Knowledge Assistant & Customer Support Platform",
+    badge: "Flagship Project",
+    category: "ai-agents",
+    isFlagship: true,
+    isFeatured: true,
     description:
-      "Cloud-based digital time capsule designed for securely storing and scheduling personal memories and digital artifacts for future delivery.",
+      "Multi-tenant B2B AI chatbot platform that enables businesses to ingest private documents and websites into isolated vector spaces and deploy FAQ-grounded customer support assistants.",
+    businessUseCase:
+      "Designed for online stores, SaaS teams, service businesses, and agencies that need 24/7 accurate, document-grounded customer support and automated lead capture across multiple client tenants.",
     problemStatement:
-      "Important personal notes, media, and digital milestones are often scattered across devices or lost over time without intentional scheduling or secure long-term preservation.",
+      "Support teams face repetitive customer inquiries while generic chatbots hallucinate policies and pricing, leak context across clients, or require costly custom infrastructure.",
     proposedSolution:
-      "A cloud-backed digital time capsule platform that organizes, secures, and schedules digital artifacts for future unlocking and delivery.",
-    keyFeatures: [
-      "Time-locked capsule creation with scheduled future unlock dates",
-      "Cloud-based artifact storage and structured memory organization",
-      "Clean, responsive interface for composing and managing capsules",
+      "A multi-tenant FastAPI + PostgreSQL (pgvector) platform combining tenant-isolated RAG, Groq-hosted LLaMA 3.1 intent classification across English, Hindi, and Hinglish, and dual Super Admin / Client Admin portals.",
+    architectureSummary:
+      "FastAPI backend with SQLAlchemy & row-level tenant isolation in PostgreSQL + pgvector (HNSW cosine index), local FastEmbed ONNX embeddings (multilingual-e5-small), LangChain/LangGraph orchestration over Groq LLMs, and APScheduler 6-hourly URL re-scraping.",
+    frontendImplementation:
+      "Embeddable single-script floating chat widget with typing indicator, markdown formatting, clickable source citations with match scores, plus dedicated Client Admin and Super Admin web portals.",
+    backendImplementation:
+      "Modular FastAPI REST backend with SlowAPI rate limiting, JWT role-based access control (super_admin, admin, support, viewer), tenant API tokens (X-Auth-Token), Fernet AES-128 message encryption, SMTP lead/incident alerts, and APScheduler 6-hourly URL re-scraping.",
+    aiIntegration:
+      "LangChain & LangGraph orchestration over Groq-hosted LLMs (LLaMA 3.1 / fallback chain) paired with local FastEmbed ONNX CPU embeddings (intfloat/multilingual-e5-small, 384 dims) for multilingual English, Hindi, and Hinglish intent classification and anti-hallucination FAQ-grounded responses.",
+    databaseArchitecture:
+      "PostgreSQL with pgvector extension and HNSW cosine distance index (vector_cosine_ops); strict row-level tenant_id scoping across documents, 600-char vector chunks, encrypted chat logs, and captured leads.",
+    aiCapabilities: [
+      "Intent classification & FAQ-grounded responses across English, Hindi, and Hinglish",
+      "Local FastEmbed (multilingual-e5-small) 384-d embeddings with pgvector HNSW search",
+      "Anti-hallucination guardrails with source citations and match scores",
     ],
-    icon: "cloud",
-    tags: ["Cloud Architecture", "Full-Stack", "Security", "Storage"],
-    screenshot: null,
+    adminCapabilities: [
+      "Super Admin Portal for tenant onboarding, subscription tier quotas, and RBAC",
+      "Client Admin Portal for document/URL ingestion, FAQ management, lead pipeline, and CSV/Excel chat export",
+      "JWT role-based access control, tenant API keys, and SMTP email alerts",
+    ],
+    keyFeatures: [
+      "Strict row-level tenant isolation in PostgreSQL + pgvector",
+      "Multi-format ingestion (PDF, DOCX, XLSX, CSV, TXT) + 6-hourly web re-scraping",
+      "JWT RBAC, Fernet message encryption, SlowAPI rate limiting, and single-script widget embed",
+    ],
+    challenges: [
+      "Preventing cross-tenant vector retrieval leakage in shared PostgreSQL storage",
+      "Supporting multilingual English/Hindi/Hinglish queries without external embedding API latency",
+    ],
+    implementedSolutions: [
+      "Enforced tenant_id filtering at the SQLAlchemy query and pgvector index retrieval layer",
+      "Integrated local CPU-based FastEmbed ONNX (multilingual-e5-small) eliminating external embedding network latency",
+    ],
+    futureImprovements: [
+      "Automated tenant analytics & conversation quality scoring dashboards (Proposed)",
+      "Webhook integrations for external CRM lead syncing (Proposed)",
+    ],
+    architectureDiagram: {
+      subtitle:
+        "Click any component to inspect ManasBot's multi-tenant RAG and admin architecture.",
+      nodes: [
+        {
+          id: "mb-frontend",
+          label: "Widget & Admin Portals",
+          layer: "Client",
+          role: "Embeddable Chat Widget, Client Portal & Super Admin UI",
+          details:
+            "Single-script website chat widget with markdown & source badges, plus Client Admin (/client/) and Super Admin (/admin/) dashboards.",
+          status: "implemented",
+        },
+        {
+          id: "mb-auth",
+          label: "JWT RBAC & API Keys",
+          layer: "API & Auth",
+          role: "Tenant & Employee Security Layer",
+          details:
+            "JWT authentication with role-based access control, tenant X-Auth-Token validation, SlowAPI rate limiting, and Fernet AES-128 encryption.",
+          status: "implemented",
+        },
+        {
+          id: "mb-fastapi",
+          label: "FastAPI Backend",
+          layer: "API & Auth",
+          role: "Core REST API, Ingestion & Scheduler",
+          details:
+            "Handles chat orchestration, multi-format document ingestion (PDF/DOCX/XLSX/CSV/TXT), lead capture SMTP alerts, and 6-hourly APScheduler re-scraping.",
+          status: "implemented",
+        },
+        {
+          id: "mb-ai",
+          label: "Groq LLM + LangChain",
+          layer: "AI & Orchestration",
+          role: "Multilingual Intent & Grounded Generation",
+          details:
+            "Groq-hosted LLaMA 3.1 / fallback LLM chain via LangChain & LangGraph for English, Hindi, and Hinglish responses with anti-hallucination guardrails.",
+          status: "implemented",
+        },
+        {
+          id: "mb-embed",
+          label: "FastEmbed + RAG Pipeline",
+          layer: "AI & Orchestration",
+          role: "Local ONNX 384-d Semantic Retrieval",
+          details:
+            "Recursive 600-char chunking embedded locally on CPU using intfloat/multilingual-e5-small with zero external embedding API costs.",
+          status: "implemented",
+        },
+        {
+          id: "mb-db",
+          label: "PostgreSQL + pgvector",
+          layer: "Data & Infra",
+          role: "Tenant-Isolated Relational & Vector Store",
+          details:
+            "HNSW cosine distance index scoped strictly by tenant_id for documents, vector chunks, encrypted chat logs, and leads.",
+          status: "implemented",
+        },
+      ],
+    },
+    tags: [
+      "Python",
+      "FastAPI",
+      "LangChain",
+      "Groq (LLaMA 3.1)",
+      "PostgreSQL",
+      "pgvector",
+      "SQLAlchemy",
+      "JWT RBAC",
+    ],
+    screenshots: [
+      {
+        src: "/images/projects/manasbot-dashboard.png",
+        alt: "ManasBot Client Admin Dashboard",
+        caption: "Client Admin Portal — Tenant Analytics & Knowledge Management",
+      },
+      {
+        src: "/images/projects/manasbot-chat.png",
+        alt: "ManasBot Floating Chat Widget",
+        caption: "Embeddable AI Support Widget with Grounded Responses",
+      },
+    ],
     repoUrl: null,
     demoUrl: null,
   },
   {
     id: "multi-ai-research-assistant",
-    title: "Multi AI Research Assistant",
-    tagline: "Interactive Research & Follow-Up Chat",
-    description:
-      "AI-powered research assistant with follow-up chat window functionality for synthesizing topics, querying context, and iterating on insights.",
-    problemStatement:
-      "Exploring technical literature and multi-faceted topics often requires switching between disconnected tools, losing conversational context during deep follow-up inquiry.",
-    proposedSolution:
-      "An AI-powered research workspace combining structured topic synthesis with an integrated follow-up chat window for continuous contextual exploration.",
-    keyFeatures: [
-      "Dedicated follow-up chat window preserving research context",
-      "Multi-perspective AI synthesis for complex technical topics",
-      "Structured, readable output designed for iterative research workflows",
-    ],
+    title: "Multi-Agent AI Research Assistant",
     icon: "brain",
-    tags: ["Multi-Agent AI", "NLP", "Conversational UI", "LLMs"],
-    screenshot: null,
+    tagline: "LangGraph Multi-Agent Research & Contextual Follow-Up Platform",
+    badge: "Flagship Project",
+    category: "ai-agents",
+    isFlagship: true,
+    isFeatured: true,
+    description:
+      "Multi-agent AI research platform powered by LangGraph StateGraph routing, per-thread FAISS PDF RAG, live academic/web search, MCP tool calling, and a dedicated follow-up chat window.",
+    businessUseCase:
+      "Built for researchers, students, and engineers who need to analyze papers, verify claims against sources, and clarify complex sections without losing context.",
+    problemStatement:
+      "General LLM chats lack persistent document grounding, often fabricate citations, and force users to lose their place when asking follow-up questions about long technical responses.",
+    proposedSolution:
+      "A deterministic LangGraph supervisor routing queries across Research, RAG, Coding, General, and Collaborative agents, paired with a contextual Ask Doubt / follow-up chat window that preserves active response and document context.",
+    architectureSummary:
+      "React 18 + TypeScript + Tailwind frontend streaming SSE from a FastAPI backend; LangGraph StateGraph supervisor with SQLite checkpointer, per-(user, thread) FAISS vector stores using HuggingFace all-MiniLM-L6-v2 embeddings, MCP tool calling, and DuckDuckGo/academic search.",
+    frontendImplementation:
+      "React 18 + TypeScript + Vite + Tailwind CSS workspace with Zustand state management, streaming SSE client (AbortSignal), Markdown + GFM + syntax highlighting, and a dedicated contextual Ask Doubt follow-up drawer.",
+    backendImplementation:
+      "FastAPI + Uvicorn backend with 10 modular routers, sse-starlette streaming, Pydantic validation, optional Bearer HMAC-SHA256 auth, sliding-window rate limiting, and non-blocking iterate_in_threadpool SSE for follow-up queries.",
+    aiIntegration:
+      "LangGraph StateGraph supervisor routing across Research, RAG, Coding, General, and Collaborative agents; ChatGroq fallback chain (openai/gpt-oss-20b -> openai/gpt-oss-120b -> qwen/qwen3.8-27b); MCP tool calling; and hybrid neuro-symbolic claim verification.",
+    databaseArchitecture:
+      "SQLite (WAL mode + RLock) for LangGraph checkpoints, users, research library, and doubt threads, paired with server-side isolated per-(user, thread) FAISS vector indexes using HuggingFace all-MiniLM-L6-v2 embeddings.",
+    aiCapabilities: [
+      "LangGraph StateGraph supervisor routing across Research, RAG, Coding, and General specialists",
+      "Semantic PDF RAG with per-thread FAISS indexes and HuggingFace all-MiniLM-L6-v2 embeddings",
+      "Hybrid claim verification and token-by-token SSE streaming via ChatGroq",
+    ],
+    keyFeatures: [
+      "Dedicated follow-up chat window to clarify specific parts of long AI-generated responses",
+      "MCP tool calling and persistent multi-user state via LangGraph SQLite checkpointer",
+      "Cited, source-grounded answers combining local PDFs with DuckDuckGo web search",
+    ],
+    challenges: [
+      "Isolating per-user, per-thread FAISS indexes via server-side InjectedState binding",
+      "Streaming multi-agent SSE tokens cleanly while supporting cancellation and contextual follow-ups",
+    ],
+    implementedSolutions: [
+      "Bound user_id and thread_id server-side using LangGraph InjectedState + InjectedToolArg, hidden from LLM tool schemas",
+      "Built dedicated /api/doubt streaming endpoint preserving active response and document context",
+    ],
+    futureImprovements: [
+      "Collaborative shared research workspaces across multiple team accounts (Proposed)",
+      "Automated benchmark suite for multi-agent citation accuracy across arXiv corpora (Proposed)",
+    ],
+    architectureDiagram: {
+      subtitle:
+        "Click any component to explore the LangGraph StateGraph, FAISS RAG, and follow-up chat pipeline.",
+      nodes: [
+        {
+          id: "ra-ui",
+          label: "React + TypeScript UI",
+          layer: "Client",
+          role: "Streaming Workspace & Ask Doubt Drawer",
+          details:
+            "React 18 + Zustand + SSE client supporting stop/regenerate, Deep Research workspace, and contextual follow-up clarification window.",
+          status: "implemented",
+        },
+        {
+          id: "ra-api",
+          label: "FastAPI + SSE Routers",
+          layer: "API & Auth",
+          role: "Request Processing, Auth & Rate Limiting",
+          details:
+            "FastAPI backend with sliding-window rate limiting, HMAC-SHA256 auth, and dedicated non-blocking SSE routers for chat and doubt follow-ups.",
+          status: "implemented",
+        },
+        {
+          id: "ra-graph",
+          label: "LangGraph StateGraph",
+          layer: "AI & Orchestration",
+          role: "Deterministic Supervisor & Agent Routing",
+          details:
+            "Routes queries across General, Research, RAG, Coding, and Collaborative parallel specialists with MCP tool calling.",
+          status: "implemented",
+        },
+        {
+          id: "ra-llm",
+          label: "ChatGroq + Claim Verifier",
+          layer: "AI & Orchestration",
+          role: "Streaming LLM & Hallucination Guard",
+          details:
+            "Streams token-by-token via Groq models while hybrid neuro-symbolic verification audits URLs, numbers, and factual claims.",
+          status: "implemented",
+        },
+        {
+          id: "ra-rag",
+          label: "FAISS RAG + Web Feeds",
+          layer: "Data & Infra",
+          role: "Per-Thread Vector Search & Live Academic Search",
+          details:
+            "Per-(user, thread) FAISS indexes with HuggingFace all-MiniLM-L6-v2 embeddings combined with DuckDuckGo, arXiv, OpenAlex, and Semantic Scholar.",
+          status: "implemented",
+        },
+        {
+          id: "ra-db",
+          label: "SQLite Checkpointer",
+          layer: "Data & Infra",
+          role: "Persistent Multi-User State & Library",
+          details:
+            "SQLite (WAL + RLock) storing LangGraph conversation checkpoints, research notes, saved papers, and follow-up doubt history.",
+          status: "implemented",
+        },
+      ],
+    },
+    tags: [
+      "Python",
+      "LangGraph",
+      "ChatGroq",
+      "FAISS",
+      "HuggingFace",
+      "MCP",
+      "FastAPI",
+      "React",
+      "TypeScript",
+    ],
+    screenshots: [
+      {
+        src: "/images/projects/research-assistant-chat.png",
+        alt: "Multi-Agent AI Research Assistant Chat Interface",
+        caption: "Streaming Multi-Agent Research Workspace",
+      },
+      {
+        src: "/images/projects/research-assistant-followup.png",
+        alt: "Contextual Follow-Up Doubt Window",
+        caption: "Dedicated Follow-Up Chat Window for Clarifying Long Responses",
+      },
+    ],
+    repoUrl: "https://github.com/rahulbicky/multi-agent-AI-research-assistant",
+    demoUrl: null,
+  },
+  {
+    id: "futurebox",
+    title: "FutureBox",
+    icon: "cloud",
+    tagline: "Cloud-Based Digital Time Capsule",
+    badge: "Featured Project",
+    category: "fullstack-cloud",
+    isFlagship: false,
+    isFeatured: true,
+    description:
+      "Full-stack cloud digital time capsule platform that seals personal letters, milestones, and attachments with server-side UTC time-locking until a chosen future timestamp.",
+    problemStatement:
+      "Standard cloud drives lack temporal access control, while client-side countdown apps can be bypassed simply by changing the browser or system clock.",
+    proposedSolution:
+      "A Flask + React full-stack application enforcing server-side UTC time-locking: while locked, the backend omits private message bodies and blocks attachment downloads until the server UTC clock reaches unlock_at.",
+    architectureSummary:
+      "React 18 + TypeScript + Tailwind CSS frontend paired with a Python Flask REST API, JWT authentication, PostgreSQL (Supabase), pluggable StorageAdapter (Local, Supabase Storage, optional AWS S3 via boto3), and Render production deployment.",
+    frontendImplementation:
+      "React 18 + TypeScript + Vite + Tailwind CSS SPA with AuthContext, 12-hour AM/PM capsule scheduler, synchronized live countdown timers, drag-and-drop file upload preview, and unlocked capsule notification bell.",
+    backendImplementation:
+      "Python Flask 3.1 REST API with Werkzeug salted password hashing, JWT authentication, rate limiting, server_time synchronization, and strict server-side UTC time-lock enforcement.",
+    databaseArchitecture:
+      "PostgreSQL (Supabase) for users and capsule metadata/unlock timestamps, paired with a unified StorageAdapter supporting Local, Supabase Storage, and optional AWS S3 (boto3).",
+    keyFeatures: [
+      "Server-side UTC time-locking with live countdowns synced to backend server_time",
+      "JWT authentication, 12-hour AM/PM capsule scheduler, and unlocked capsule notifications",
+      "Private file attachments (images, PDF, TXT) via pluggable Supabase Storage / optional AWS S3 adapters",
+    ],
+    challenges: [
+      "Preventing early content leaks by stripping locked message bodies and blocking attachment routes server-side",
+      "Synchronizing client countdown timers with backend UTC server_time across timezones",
+    ],
+    implementedSolutions: [
+      "Enforced UTC unlock checks in Flask route handlers before serializing capsule body or serving attachment streams",
+      "Returned authoritative backend server_time alongside unlock_at so client timers stay accurate",
+    ],
+    futureImprovements: [
+      "Email notification triggers when a scheduled capsule unlocks (Proposed)",
+      "End-to-end automated production storage verification suite (Proposed)",
+    ],
+    architectureDiagram: {
+      subtitle:
+        "Deployed on Render with Supabase PostgreSQL; AWS S3 is an optional storage adapter.",
+      nodes: [
+        {
+          id: "fb-react",
+          label: "React + TypeScript UI",
+          layer: "Client",
+          role: "Capsule Scheduler & Live Countdowns",
+          details:
+            "React 18 + Tailwind CSS frontend with AuthContext, 12-hour AM/PM scheduler, and live countdowns synced to backend server_time.",
+          status: "implemented",
+        },
+        {
+          id: "fb-flask",
+          label: "Flask REST API & JWT",
+          layer: "API & Auth",
+          role: "Server-Side UTC Time-Locking",
+          details:
+            "Flask 3.1 backend with JWT auth, Werkzeug password hashing, and strict UTC lock enforcement that omits locked bodies and blocks early downloads.",
+          status: "implemented",
+        },
+        {
+          id: "fb-render",
+          label: "Render Production Host",
+          layer: "Data & Infra",
+          role: "Implemented Production Deployment",
+          details:
+            "Actual production web hosting via render.yaml (futurebox.onrender.com).",
+          status: "implemented",
+        },
+        {
+          id: "fb-pg",
+          label: "PostgreSQL (Supabase)",
+          layer: "Data & Infra",
+          role: "Users, Capsules & Storage Adapter",
+          details:
+            "Stores user accounts, capsule metadata, UTC unlock timestamps, and supports Supabase Storage via StorageAdapter.",
+          status: "implemented",
+        },
+        {
+          id: "fb-s3",
+          label: "AWS S3 Adapter (boto3)",
+          layer: "Data & Infra",
+          role: "Optional Supported Storage Backend",
+          details:
+            "Implemented behind the pluggable StorageAdapter interface as an optional cloud storage backend (not the primary Render host).",
+          status: "optional",
+        },
+      ],
+    },
+    tags: [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Python",
+      "Flask",
+      "PostgreSQL",
+      "Supabase",
+      "AWS S3",
+      "Render",
+      "JWT Auth",
+    ],
+    screenshots: [
+      {
+        src: "/images/projects/futurebox-dashboard.png",
+        alt: "FutureBox Dashboard",
+        caption: "FutureBox Dashboard — Capsule Analytics & Live Countdowns",
+      },
+      {
+        src: "/images/projects/futurebox-create.png",
+        alt: "FutureBox Create Capsule",
+        caption: "Create Capsule — 12-Hour UTC Scheduler & Attachment Upload",
+      },
+    ],
+    repoUrl: "https://github.com/rahulbicky/FutureBox",
+    demoUrl: "https://futurebox.onrender.com",
+  },
+  {
+    id: "mental-health-score-predictor",
+    title: "Mental Health Score Predictor",
+    icon: "cpu",
+    tagline: "ML Regression Web App & FastAPI Service",
+    badge: null,
+    category: "ml-analytics",
+    isFlagship: false,
+    isFeatured: false,
+    description:
+      "Machine learning web application predicting student mental health scores (0–10) from 12 behavioral and lifestyle inputs using a Scikit-learn regression pipeline.",
+    problemStatement:
+      "Connecting tabular ML regression models to clean, validated web APIs with separated frontend and backend cloud deployments.",
+    proposedSolution:
+      "Built Pydantic-validated FastAPI prediction endpoints serving a Scikit-learn pipeline alongside an HTML/CSS/JavaScript frontend deployed separately on Render.",
+    keyFeatures: [
+      "12-input Scikit-learn regression pipeline for 0–10 score prediction",
+      "Strict Pydantic request validation on FastAPI endpoints",
+      "Decoupled frontend and backend cloud deployment on Render",
+    ],
+    tags: [
+      "Python",
+      "Scikit-learn",
+      "FastAPI",
+      "Pydantic",
+      "HTML/CSS/JS",
+      "Render",
+    ],
+    screenshots: [],
     repoUrl: null,
     demoUrl: null,
   },
   {
-    id: "manasbot",
-    title: "ManasBot",
-    tagline: "Intelligent Business & Support Chatbot",
+    id: "ecommerce-bi-analytics",
+    title: "E-Commerce Business Intelligence",
+    icon: "barChart",
+    tagline: "SQL + Python ETL & Power BI Analytics",
+    badge: null,
+    category: "ml-analytics",
+    isFlagship: false,
+    isFeatured: false,
     description:
-      "Intelligent chatbot platform for business and customer support, enabling automated, context-aware conversations and streamlined service workflows.",
+      "End-to-end analytics pipeline loading raw CSV datasets into normalized MySQL tables with data-quality checks, SQL window-function analysis, and a Power BI dashboard.",
     problemStatement:
-      "Businesses face high support volumes and repetitive customer inquiries that strain response times when handled purely manually.",
+      "Raw e-commerce CSV exports contain quality issues and require normalized relational modeling to answer revenue, customer, and product trend questions.",
     proposedSolution:
-      "An intelligent conversational AI platform tailored for business and customer support, delivering fast, context-aware responses and guided assistance.",
+      "A Python ETL pipeline validating and loading CSVs into MySQL, answering 15 analytical business questions with joins, CTEs, and window functions, visualized in Power BI.",
     keyFeatures: [
-      "Automated customer support with context-aware dialogue handling",
-      "Scalable conversational workflow architecture for business use cases",
-      "Clean chat interface focused on clarity and responsiveness",
+      "Automated Python CSV-to-MySQL ingestion with data-quality checks",
+      "15 business queries solved via SQL joins, CTEs, and window functions",
+      "Interactive Power BI dashboard for revenue, customer, and product trends",
     ],
-    icon: "bot",
-    tags: ["Conversational AI", "Customer Support", "NLP", "Automation"],
-    screenshot: null,
+    tags: [
+      "Python",
+      "Pandas",
+      "MySQL",
+      "SQL",
+      "Power BI",
+      "Matplotlib",
+      "Seaborn",
+    ],
+    screenshots: [],
     repoUrl: null,
     demoUrl: null,
   },
 ];
+
+export const featuredProjects = allProjects.filter((p) => p.isFeatured);
+export const flagshipProjects = allProjects.filter((p) => p.isFlagship);

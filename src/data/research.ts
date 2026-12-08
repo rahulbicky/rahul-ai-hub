@@ -1,26 +1,34 @@
 import type { ResearchItem } from "@/types/portfolio";
 
-// Keep research entries factual and configurable. Add real publications or
-// experiment links here as they become available.
 export const researchItems: ResearchItem[] = [
   {
-    id: "ongoing-nlp-agents",
-    title: "Applied NLP & Multi-Turn Conversational Systems",
+    id: "agentic-rag-verification",
+    title: "Agentic AI & Hybrid Claim Verification",
     category: "ongoing",
     status: "Ongoing Exploration",
     summary:
-      "Investigating context retention, follow-up reasoning, and reliable response grounding in multi-turn AI assistants.",
-    focusTags: ["NLP", "LLMs", "Context Grounding"],
+      "Exploring LangGraph multi-agent orchestration, per-thread FAISS retrieval, and neuro-symbolic claim verification to reduce hallucinations in research assistants.",
+    focusTags: ["Agentic AI", "LangGraph", "RAG", "Verification"],
+    link: "https://github.com/rahulbicky/multi-agent-AI-research-assistant",
+  },
+  {
+    id: "multilingual-nlp-rag",
+    title: "Multilingual NLP & Tenant-Isolated Retrieval",
+    category: "ongoing",
+    status: "Applied Exploration",
+    summary:
+      "Investigating multilingual semantic search (English, Hindi, Hinglish) using local FastEmbed ONNX models and pgvector HNSW indexing.",
+    focusTags: ["NLP", "LLMs", "pgvector", "FastEmbed"],
     link: null,
   },
   {
-    id: "ongoing-cloud-ml",
-    title: "Scalable ML Inference & Cloud Workflows",
+    id: "cloud-ml-inference",
+    title: "Scalable ML Inference & Cloud Systems",
     category: "experiment",
-    status: "Active Experimentation",
+    status: "Active Engineering",
     summary:
-      "Evaluating lightweight deployment patterns, latency-aware serving, and modular API design for real-world AI applications.",
-    focusTags: ["Cloud", "MLOps", "Inference"],
+      "Designing low-latency FastAPI streaming backends, rate-limited endpoints, and cloud-deployed ML/AI services.",
+    focusTags: ["FastAPI", "AWS", "Cloud", "Streaming"],
     link: null,
   },
 ];

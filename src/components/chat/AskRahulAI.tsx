@@ -43,13 +43,15 @@ interface UIMessage {
 }
 
 const SUGGESTED_QUESTIONS = [
-  "Who is Rahul Kumar?",
-  "What are his technical skills?",
-  "Explain his Multi AI Research Assistant project.",
-  "What is FutureBox?",
-  "What is his educational background?",
-  "How can I contact Rahul?",
-  "What are his research interests?",
+  "What are Rahul's strongest technical skills?",
+  "Explain the ManasBot architecture.",
+  "What makes the Multi-Agent AI Research Assistant unique?",
+  "Does Rahul have full-stack development experience?",
+  "What backend technologies does Rahul use?",
+  "What are Rahul's research interests?",
+  "Tell me about Rahul's Teaching Assistant experience.",
+  "Where can I download Rahul's resume?",
+  "What are Rahul's GitHub and LeetCode profiles?",
 ];
 
 function formatTime(): string {
@@ -63,6 +65,7 @@ function isSafeHref(href?: string): boolean {
   if (!href) return false;
   return (
     href.startsWith("#") ||
+    (href.startsWith("/") && !href.startsWith("//")) ||
     href.startsWith("https://") ||
     href.startsWith("http://") ||
     href.startsWith("mailto:")

@@ -12,7 +12,13 @@ export type IconName =
   | "layers"
   | "workflow"
   | "gitBranch"
-  | "box";
+  | "box"
+  | "server"
+  | "shield"
+  | "globe"
+  | "barChart";
+
+export type AccentTone = "orange" | "cyan" | "purple" | "green" | "pink";
 
 export interface NavItem {
   label: string;
@@ -20,15 +26,18 @@ export interface NavItem {
 }
 
 export interface SocialLinks {
-  email: string | null;
-  githubUrl: string | null;
-  linkedinUrl: string | null;
+  email: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  leetcodeUrl: string;
 }
 
-export interface HeroFloatingItem {
-  label: string;
-  subtitle: string;
-  icon: IconName;
+export interface CollegeConfig {
+  name: string;
+  shortName: string;
+  degree: string;
+  period: string;
+  logoPath: string | null;
 }
 
 export interface SiteConfig {
@@ -39,47 +48,74 @@ export interface SiteConfig {
   title: string;
   description: string;
   profileImage: string;
-  resumeUrl: string | null;
+  resumeUrl: string;
   socials: SocialLinks;
+  college: CollegeConfig;
+  heroTechBadges: string[];
   navItems: NavItem[];
-  floatingHighlights: HeroFloatingItem[];
-}
-
-export interface AboutDetail {
-  label: string;
-  value: string;
 }
 
 export interface AboutConfig {
   eyebrow: string;
   heading: string;
   paragraphs: string[];
-  focusAreas: Array<{
+  experience: {
+    role: string;
+    organization: string;
+    period: string;
+    location: string;
+    highlights: string[];
+    skills: string[];
+  };
+  accomplishment: {
     title: string;
-    description: string;
-    icon: IconName;
-  }>;
-  personalDetails: AboutDetail[];
+    detail: string;
+  };
+}
+
+export interface ArchitectureNode {
+  id: string;
+  label: string;
+  layer: "Client" | "API & Auth" | "AI & Orchestration" | "Data & Infra";
+  role: string;
+  details: string;
+  status: "implemented" | "optional";
+}
+
+export interface ArchitectureDiagramSpec {
+  subtitle: string;
+  nodes: ArchitectureNode[];
 }
 
 export interface ProjectItem {
   id: string;
   title: string;
   tagline: string;
+  badge?: "Flagship Project" | "Featured Project" | null;
+  category: "ai-agents" | "fullstack-cloud" | "ml-analytics";
+  isFlagship?: boolean;
+  isFeatured?: boolean;
   description: string;
+  businessUseCase?: string;
   problemStatement: string;
   proposedSolution: string;
+  architectureSummary?: string;
+  frontendImplementation?: string;
+  backendImplementation?: string;
+  aiIntegration?: string;
+  databaseArchitecture?: string;
+  aiCapabilities?: string[];
+  adminCapabilities?: string[];
   keyFeatures: string[];
+  challenges?: string[];
+  implementedSolutions?: string[];
+  futureImprovements?: string[];
+  architectureDiagram?: ArchitectureDiagramSpec;
   icon: IconName;
   tags: string[];
-  screenshot?: string | null;
+  screenshots: Array<{ src: string; alt: string; caption?: string }>;
   repoUrl?: string | null;
   demoUrl?: string | null;
-}
-
-export interface SkillItem {
-  name: string;
-  icon: IconName;
 }
 
 export interface SkillGroup {
@@ -87,7 +123,25 @@ export interface SkillGroup {
   category: string;
   description: string;
   icon: IconName;
-  skills: SkillItem[];
+  accent: AccentTone;
+  skills: Array<{ name: string; icon: IconName }>;
+}
+
+export interface EngineeringHighlightItem {
+  id: string;
+  title: string;
+  description: string;
+  demonstratedIn: Array<{ id: string; title: string }>;
+  icon: IconName;
+  accent: AccentTone;
+}
+
+export interface CapabilityItem {
+  id: string;
+  title: string;
+  description: string;
+  icon: IconName;
+  accent: AccentTone;
 }
 
 export interface ResearchItem {
@@ -106,7 +160,10 @@ export interface EducationItem {
   field: string;
   institution: string;
   shortName?: string;
+  location?: string;
   period?: string | null;
+  grade?: string | null;
   status: string;
+  logoPath?: string | null;
   highlights: string[];
 }

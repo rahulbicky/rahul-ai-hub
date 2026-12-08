@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #080808;
-  --foreground: #fafafa;
-  --surface: rgba(16, 16, 18, 0.78);
-  --surface-elevated: rgba(24, 24, 28, 0.85);
-  --muted: #9ca3af;
-  --border: rgba(255, 255, 255, 0.09);
+  --background: #06080f;
+  --foreground: #f8fafc;
+  --surface: rgba(13, 17, 28, 0.78);
+  --surface-elevated: rgba(19, 25, 40, 0.88);
+  --muted: #94a3b8;
+  --border: rgba(148, 163, 184, 0.14);
   --accent: #ff7900;
-  --accent-soft: rgba(255, 121, 0, 0.16);
-  --accent-glow: rgba(255, 121, 0, 0.35);
-  --accent-foreground: #080808;
+  --accent-secondary: #ff4d00;
+  --accent-soft: rgba(255, 121, 0, 0.14);
+  --accent-glow: rgba(255, 121, 0, 0.32);
+  --accent-foreground: #06080f;
 }
 
 @theme inline {
@@ -28,7 +29,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 5.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -39,6 +40,23 @@ html {
 
 body {
   background-color: var(--background);
+  background-image:
+    radial-gradient(
+      ellipse 80% 50% at 80% -10%,
+      rgba(255, 121, 0, 0.12),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 10% 35%,
+      rgba(56, 189, 248, 0.06),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 85% 75%,
+      rgba(168, 85, 247, 0.06),
+      transparent 60%
+    );
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   overflow-x: hidden;
@@ -52,17 +70,17 @@ body {
 .glass-panel {
   background: linear-gradient(
     145deg,
-    rgba(20, 20, 24, 0.78),
-    rgba(10, 10, 12, 0.72)
+    rgba(15, 20, 34, 0.82),
+    rgba(8, 11, 20, 0.78)
   );
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .orange-glow-border {
   box-shadow:
     0 0 0 1px rgba(255, 121, 0, 0.25),
-    0 0 28px rgba(255, 121, 0, 0.12);
+    0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
 @keyframes cursor-blink {
