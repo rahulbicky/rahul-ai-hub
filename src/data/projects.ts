@@ -2,6 +2,146 @@ import type { ProjectItem } from "@/types/portfolio";
 
 export const allProjects: ProjectItem[] = [
   {
+    id: "multi-ai-research-assistant",
+    title: "Multi-Agent AI Research Assistant",
+    icon: "brain",
+    tagline: "LangGraph Multi-Agent Research & Claim-Verified RAG Platform",
+    badge: "Flagship Project",
+    category: "ai-agents",
+    isFlagship: true,
+    isFeatured: true,
+    description:
+      "Multi-agent AI research platform using LangGraph StateGraph routing, per-thread FAISS PDF RAG, neuro-symbolic claim verification, a dedicated Research Workspace & Notebook, and a contextual follow-up chat window.",
+    businessUseCase:
+      "Built for researchers, students, and engineers who need to analyze academic papers, compare methodologies, verify factual claims against sources, and clarify complex sections without losing context.",
+    problemStatement:
+      "General LLM interfaces lack persistent document grounding, frequently fabricate citations or statistics, and force researchers to switch tools when reading papers, verifying claims, and asking follow-up questions.",
+    proposedSolution:
+      "A deterministic LangGraph supervisor routing queries across General, Research, RAG, Coding, and parallel Collaborative agents, paired with server-side isolated FAISS RAG, hybrid claim verification, a Research Notebook, and an Ask Doubt follow-up drawer.",
+    architectureSummary:
+      "React 18 + TypeScript + Tailwind frontend streaming SSE from a 10-router FastAPI backend; LangGraph StateGraph supervisor with SQLite (WAL) checkpointer, per-(user, thread) FAISS indexes (all-MiniLM-L6-v2), MCP tool calling, and arXiv/OpenAlex/Semantic Scholar/DuckDuckGo feeds.",
+    frontendImplementation:
+      "React 18 + TypeScript + Vite + Tailwind CSS workspace with Zustand state, AbortSignal SSE client, Research Notebook split-editor with text-selection toolbar, and a dedicated contextual Ask Doubt follow-up drawer.",
+    backendImplementation:
+      "FastAPI + Uvicorn backend with 10 modular routers, sse-starlette streaming, Pydantic validation, optional Bearer HMAC-SHA256 authentication, workspace isolation, sliding-window rate limiting, and non-blocking iterate_in_threadpool SSE.",
+    aiIntegration:
+      "LangGraph StateGraph supervisor routing across Research, RAG, Coding, General, and Collaborative specialists; ChatGroq fallback chain (openai/gpt-oss-20b -> openai/gpt-oss-120b -> qwen/qwen3.8-27b); MCP tool calling; and hybrid neuro-symbolic claim verification.",
+    databaseArchitecture:
+      "SQLite (WAL mode + RLock) storing LangGraph checkpoints, users, saved papers, research notes, and doubt threads, paired with server-side isolated per-(user, thread) FAISS vector stores using HuggingFace all-MiniLM-L6-v2 embeddings.",
+    aiCapabilities: [
+      "LangGraph StateGraph supervisor & parallel multi-agent collaboration (RAG + Research + Coding + Verifier)",
+      "Hybrid neuro-symbolic claim verification & hallucination mitigation (URL/number grounding checks)",
+      "Per-(user, thread) FAISS semantic PDF retrieval + live arXiv, OpenAlex, Semantic Scholar, and DuckDuckGo feeds",
+    ],
+    keyFeatures: [
+      "Dedicated follow-up chat window (Ask Doubt) preserving active response and document context",
+      "8-tool Research Workspace & Notebook with PDF/DOCX/Markdown export and text-selection actions",
+      "Optional Bearer HMAC-SHA256 auth, workspace isolation, MCP tool calling, and token-by-token SSE streaming",
+    ],
+    challenges: [
+      "Preventing cross-user or cross-thread FAISS retrieval leakage during agent tool calls",
+      "Stopping LLMs from self-approving fabricated URLs or ungrounded numerical claims",
+    ],
+    implementedSolutions: [
+      "Bound user_id and thread_id server-side using LangGraph InjectedState + InjectedToolArg, hidden from LLM tool schemas",
+      "Implemented deterministic URL/number grounding in core/verification.py to downgrade unsupported claims and strip fabricated citations",
+    ],
+    verifiedResults: [
+      "FAISS RAG Evaluation (Experiment A): Avg Fact Recall improved from 0.1250 to 0.7500 while reducing total tokens from 4,628 to 2,367",
+      "Claim Verification (Experiment B): Achieved 0.9375 hallucination removal rate, 1.0000 citation precision, and reduced unsupported numerical claims from 7 to 0",
+      "Multi-Agent Collaboration (Experiment C): Improved Avg Doc Fact Recall from 0.1667 to 1.0000 and Citation Presence from 0.0000 to 1.0000",
+    ],
+    futureImprovements: [
+      "Collaborative shared research workspaces across multiple team accounts (Proposed)",
+      "Automated latency optimization for multi-agent collaborative calls under strict TPM limits (Proposed)",
+    ],
+    architectureDiagram: {
+      subtitle:
+        "Click any component to explore the LangGraph StateGraph, FAISS RAG, claim verifier, and follow-up chat pipeline.",
+      nodes: [
+        {
+          id: "ra-ui",
+          label: "React + TypeScript UI",
+          layer: "Client",
+          role: "Streaming Workspace, Notebook & Ask Doubt Drawer",
+          details:
+            "React 18 + Zustand + SSE client supporting stop/regenerate, 8-tool Research Workspace, Research Notebook, and contextual follow-up clarification window.",
+          status: "implemented",
+        },
+        {
+          id: "ra-api",
+          label: "FastAPI + Auth & Isolation",
+          layer: "API & Auth",
+          role: "10 Modular Routers, HMAC-SHA256 Auth & Rate Limiting",
+          details:
+            "FastAPI backend with sliding-window rate limiting, Bearer HMAC-SHA256 auth, workspace ownership checks, and non-blocking SSE routers.",
+          status: "implemented",
+        },
+        {
+          id: "ra-graph",
+          label: "LangGraph StateGraph",
+          layer: "AI & Orchestration",
+          role: "Deterministic Supervisor & Collaborative Routing",
+          details:
+            "Routes queries across General, Research, RAG, Coding, and parallel Collaborative specialists with MCP tool calling.",
+          status: "implemented",
+        },
+        {
+          id: "ra-llm",
+          label: "ChatGroq + Claim Verifier",
+          layer: "AI & Orchestration",
+          role: "Streaming LLM & Hallucination Mitigation",
+          details:
+            "Streams token-by-token via Groq models while core/verification.py audits URLs, numbers, and factual claims against retrieved evidence.",
+          status: "implemented",
+        },
+        {
+          id: "ra-rag",
+          label: "FAISS RAG + Academic Feeds",
+          layer: "Data & Infra",
+          role: "Per-Thread Vector Search & Live Research Feeds",
+          details:
+            "Server-isolated per-(user, thread) FAISS indexes with HuggingFace all-MiniLM-L6-v2 embeddings combined with DuckDuckGo, arXiv, OpenAlex, and Semantic Scholar.",
+          status: "implemented",
+        },
+        {
+          id: "ra-db",
+          label: "SQLite Checkpointer (WAL)",
+          layer: "Data & Infra",
+          role: "Persistent Multi-User State & Research Library",
+          details:
+            "SQLite (WAL + RLock) storing LangGraph conversation checkpoints, research notes, saved papers, and follow-up doubt threads.",
+          status: "implemented",
+        },
+      ],
+    },
+    tags: [
+      "Python",
+      "LangGraph",
+      "ChatGroq",
+      "FAISS",
+      "HuggingFace",
+      "MCP",
+      "FastAPI",
+      "React",
+      "TypeScript",
+    ],
+    screenshots: [
+      {
+        src: "/images/projects/research-assistant-chat.png",
+        alt: "Multi-Agent AI Research Assistant Chat Interface",
+        caption: "Streaming Multi-Agent Research Workspace",
+      },
+      {
+        src: "/images/projects/research-assistant-followup.png",
+        alt: "Contextual Follow-Up Doubt Window",
+        caption: "Dedicated Follow-Up Chat Window for Clarifying Long Responses",
+      },
+    ],
+    repoUrl: "https://github.com/rahulbicky/multi-agent-AI-research-assistant",
+    demoUrl: null,
+  },
+  {
     id: "manasbot",
     title: "ManasBot",
     icon: "bot",
@@ -11,21 +151,21 @@ export const allProjects: ProjectItem[] = [
     isFlagship: true,
     isFeatured: true,
     description:
-      "Multi-tenant B2B AI chatbot platform that enables businesses to ingest private documents and websites into isolated vector spaces and deploy FAQ-grounded customer support assistants.",
+      "Multi-tenant B2B SaaS chatbot platform enabling businesses to ingest private documents and URLs into tenant-isolated pgvector stores and deploy FAQ-grounded customer support widgets.",
     businessUseCase:
-      "Designed for online stores, SaaS teams, service businesses, and agencies that need 24/7 accurate, document-grounded customer support and automated lead capture across multiple client tenants.",
+      "Designed for online stores, SaaS teams, service businesses, and agencies that need 24/7 document-grounded customer support, multilingual query handling, and automated lead capture across multiple client tenants.",
     problemStatement:
-      "Support teams face repetitive customer inquiries while generic chatbots hallucinate policies and pricing, leak context across clients, or require costly custom infrastructure.",
+      "Support teams spend hours answering repetitive policy and pricing questions while generic chatbots hallucinate business details, leak context across clients, or require expensive cloud vector subscriptions.",
     proposedSolution:
-      "A multi-tenant FastAPI + PostgreSQL (pgvector) platform combining tenant-isolated RAG, Groq-hosted LLaMA 3.1 intent classification across English, Hindi, and Hinglish, and dual Super Admin / Client Admin portals.",
+      "A multi-tenant FastAPI + PostgreSQL (pgvector) platform combining tenant-isolated RAG, Groq-hosted LLM intent classification across English, Hindi, and Hinglish, and dual Super Admin / Client Admin portals.",
     architectureSummary:
       "FastAPI backend with SQLAlchemy & row-level tenant isolation in PostgreSQL + pgvector (HNSW cosine index), local FastEmbed ONNX embeddings (multilingual-e5-small), LangChain/LangGraph orchestration over Groq LLMs, and APScheduler 6-hourly URL re-scraping.",
     frontendImplementation:
-      "Embeddable single-script floating chat widget with typing indicator, markdown formatting, clickable source citations with match scores, plus dedicated Client Admin and Super Admin web portals.",
+      "Single-script embeddable floating chat widget with typing indicator, markdown formatting, and clickable source match badges, paired with Client Admin (/client/) and Super Admin (/admin/) portals.",
     backendImplementation:
-      "Modular FastAPI REST backend with SlowAPI rate limiting, JWT role-based access control (super_admin, admin, support, viewer), tenant API tokens (X-Auth-Token), Fernet AES-128 message encryption, SMTP lead/incident alerts, and APScheduler 6-hourly URL re-scraping.",
+      "Modular FastAPI REST backend with SlowAPI rate limiting, JWT role-based access control (super_admin, admin, support, viewer), tenant API tokens (X-Auth-Token), Fernet AES-128 encryption at rest, SMTP lead/incident alerts, and 6-hourly APScheduler URL re-scraping.",
     aiIntegration:
-      "LangChain & LangGraph orchestration over Groq-hosted LLMs (LLaMA 3.1 / fallback chain) paired with local FastEmbed ONNX CPU embeddings (intfloat/multilingual-e5-small, 384 dims) for multilingual English, Hindi, and Hinglish intent classification and anti-hallucination FAQ-grounded responses.",
+      "LangChain & LangGraph orchestration over Groq-hosted LLMs (LLaMA 3.1 / fallback chain) paired with local CPU FastEmbed ONNX embeddings (intfloat/multilingual-e5-small, 384 dims) for multilingual English, Hindi, and Hinglish intent classification and grounded responses.",
     databaseArchitecture:
       "PostgreSQL with pgvector extension and HNSW cosine distance index (vector_cosine_ops); strict row-level tenant_id scoping across documents, 600-char vector chunks, encrypted chat logs, and captured leads.",
     aiCapabilities: [
@@ -50,6 +190,11 @@ export const allProjects: ProjectItem[] = [
     implementedSolutions: [
       "Enforced tenant_id filtering at the SQLAlchemy query and pgvector index retrieval layer",
       "Integrated local CPU-based FastEmbed ONNX (multilingual-e5-small) eliminating external embedding network latency",
+    ],
+    verifiedResults: [
+      "Implemented strict row-level tenant isolation across PostgreSQL tables and pgvector HNSW queries",
+      "Built dual Super Admin and Client Admin portals with automated lead detection and CSV/Excel chat export",
+      "Deployed local 384-d FastEmbed ONNX embeddings and 6-hourly APScheduler URL re-scraping with zero external embedding API costs",
     ],
     futureImprovements: [
       "Automated tenant analytics & conversation quality scoring dashboards (Proposed)",
@@ -141,141 +286,6 @@ export const allProjects: ProjectItem[] = [
     demoUrl: null,
   },
   {
-    id: "multi-ai-research-assistant",
-    title: "Multi-Agent AI Research Assistant",
-    icon: "brain",
-    tagline: "LangGraph Multi-Agent Research & Contextual Follow-Up Platform",
-    badge: "Flagship Project",
-    category: "ai-agents",
-    isFlagship: true,
-    isFeatured: true,
-    description:
-      "Multi-agent AI research platform powered by LangGraph StateGraph routing, per-thread FAISS PDF RAG, live academic/web search, MCP tool calling, and a dedicated follow-up chat window.",
-    businessUseCase:
-      "Built for researchers, students, and engineers who need to analyze papers, verify claims against sources, and clarify complex sections without losing context.",
-    problemStatement:
-      "General LLM chats lack persistent document grounding, often fabricate citations, and force users to lose their place when asking follow-up questions about long technical responses.",
-    proposedSolution:
-      "A deterministic LangGraph supervisor routing queries across Research, RAG, Coding, General, and Collaborative agents, paired with a contextual Ask Doubt / follow-up chat window that preserves active response and document context.",
-    architectureSummary:
-      "React 18 + TypeScript + Tailwind frontend streaming SSE from a FastAPI backend; LangGraph StateGraph supervisor with SQLite checkpointer, per-(user, thread) FAISS vector stores using HuggingFace all-MiniLM-L6-v2 embeddings, MCP tool calling, and DuckDuckGo/academic search.",
-    frontendImplementation:
-      "React 18 + TypeScript + Vite + Tailwind CSS workspace with Zustand state management, streaming SSE client (AbortSignal), Markdown + GFM + syntax highlighting, and a dedicated contextual Ask Doubt follow-up drawer.",
-    backendImplementation:
-      "FastAPI + Uvicorn backend with 10 modular routers, sse-starlette streaming, Pydantic validation, optional Bearer HMAC-SHA256 auth, sliding-window rate limiting, and non-blocking iterate_in_threadpool SSE for follow-up queries.",
-    aiIntegration:
-      "LangGraph StateGraph supervisor routing across Research, RAG, Coding, General, and Collaborative agents; ChatGroq fallback chain (openai/gpt-oss-20b -> openai/gpt-oss-120b -> qwen/qwen3.8-27b); MCP tool calling; and hybrid neuro-symbolic claim verification.",
-    databaseArchitecture:
-      "SQLite (WAL mode + RLock) for LangGraph checkpoints, users, research library, and doubt threads, paired with server-side isolated per-(user, thread) FAISS vector indexes using HuggingFace all-MiniLM-L6-v2 embeddings.",
-    aiCapabilities: [
-      "LangGraph StateGraph supervisor routing across Research, RAG, Coding, and General specialists",
-      "Semantic PDF RAG with per-thread FAISS indexes and HuggingFace all-MiniLM-L6-v2 embeddings",
-      "Hybrid claim verification and token-by-token SSE streaming via ChatGroq",
-    ],
-    keyFeatures: [
-      "Dedicated follow-up chat window to clarify specific parts of long AI-generated responses",
-      "MCP tool calling and persistent multi-user state via LangGraph SQLite checkpointer",
-      "Cited, source-grounded answers combining local PDFs with DuckDuckGo web search",
-    ],
-    challenges: [
-      "Isolating per-user, per-thread FAISS indexes via server-side InjectedState binding",
-      "Streaming multi-agent SSE tokens cleanly while supporting cancellation and contextual follow-ups",
-    ],
-    implementedSolutions: [
-      "Bound user_id and thread_id server-side using LangGraph InjectedState + InjectedToolArg, hidden from LLM tool schemas",
-      "Built dedicated /api/doubt streaming endpoint preserving active response and document context",
-    ],
-    futureImprovements: [
-      "Collaborative shared research workspaces across multiple team accounts (Proposed)",
-      "Automated benchmark suite for multi-agent citation accuracy across arXiv corpora (Proposed)",
-    ],
-    architectureDiagram: {
-      subtitle:
-        "Click any component to explore the LangGraph StateGraph, FAISS RAG, and follow-up chat pipeline.",
-      nodes: [
-        {
-          id: "ra-ui",
-          label: "React + TypeScript UI",
-          layer: "Client",
-          role: "Streaming Workspace & Ask Doubt Drawer",
-          details:
-            "React 18 + Zustand + SSE client supporting stop/regenerate, Deep Research workspace, and contextual follow-up clarification window.",
-          status: "implemented",
-        },
-        {
-          id: "ra-api",
-          label: "FastAPI + SSE Routers",
-          layer: "API & Auth",
-          role: "Request Processing, Auth & Rate Limiting",
-          details:
-            "FastAPI backend with sliding-window rate limiting, HMAC-SHA256 auth, and dedicated non-blocking SSE routers for chat and doubt follow-ups.",
-          status: "implemented",
-        },
-        {
-          id: "ra-graph",
-          label: "LangGraph StateGraph",
-          layer: "AI & Orchestration",
-          role: "Deterministic Supervisor & Agent Routing",
-          details:
-            "Routes queries across General, Research, RAG, Coding, and Collaborative parallel specialists with MCP tool calling.",
-          status: "implemented",
-        },
-        {
-          id: "ra-llm",
-          label: "ChatGroq + Claim Verifier",
-          layer: "AI & Orchestration",
-          role: "Streaming LLM & Hallucination Guard",
-          details:
-            "Streams token-by-token via Groq models while hybrid neuro-symbolic verification audits URLs, numbers, and factual claims.",
-          status: "implemented",
-        },
-        {
-          id: "ra-rag",
-          label: "FAISS RAG + Web Feeds",
-          layer: "Data & Infra",
-          role: "Per-Thread Vector Search & Live Academic Search",
-          details:
-            "Per-(user, thread) FAISS indexes with HuggingFace all-MiniLM-L6-v2 embeddings combined with DuckDuckGo, arXiv, OpenAlex, and Semantic Scholar.",
-          status: "implemented",
-        },
-        {
-          id: "ra-db",
-          label: "SQLite Checkpointer",
-          layer: "Data & Infra",
-          role: "Persistent Multi-User State & Library",
-          details:
-            "SQLite (WAL + RLock) storing LangGraph conversation checkpoints, research notes, saved papers, and follow-up doubt history.",
-          status: "implemented",
-        },
-      ],
-    },
-    tags: [
-      "Python",
-      "LangGraph",
-      "ChatGroq",
-      "FAISS",
-      "HuggingFace",
-      "MCP",
-      "FastAPI",
-      "React",
-      "TypeScript",
-    ],
-    screenshots: [
-      {
-        src: "/images/projects/research-assistant-chat.png",
-        alt: "Multi-Agent AI Research Assistant Chat Interface",
-        caption: "Streaming Multi-Agent Research Workspace",
-      },
-      {
-        src: "/images/projects/research-assistant-followup.png",
-        alt: "Contextual Follow-Up Doubt Window",
-        caption: "Dedicated Follow-Up Chat Window for Clarifying Long Responses",
-      },
-    ],
-    repoUrl: "https://github.com/rahulbicky/multi-agent-AI-research-assistant",
-    demoUrl: null,
-  },
-  {
     id: "futurebox",
     title: "FutureBox",
     icon: "cloud",
@@ -310,6 +320,10 @@ export const allProjects: ProjectItem[] = [
     implementedSolutions: [
       "Enforced UTC unlock checks in Flask route handlers before serializing capsule body or serving attachment streams",
       "Returned authoritative backend server_time alongside unlock_at so client timers stay accurate",
+    ],
+    verifiedResults: [
+      "9/9 local Pytest integration tests passing for authentication and server-side time-lock enforcement",
+      "Deployed live on Render (futurebox.onrender.com) backed by Supabase PostgreSQL",
     ],
     futureImprovements: [
       "Email notification triggers when a scheduled capsule unlocks (Proposed)",

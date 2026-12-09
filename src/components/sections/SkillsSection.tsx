@@ -50,38 +50,53 @@ function SkillGroupCard({
   const styles = ACCENT_STYLES[group.accent];
 
   return (
-    <FadeIn delay={index * 0.05} className="h-full">
+    <FadeIn delay={index * 0.04} className="h-full">
       <div
-        className={`glass-panel group flex h-full flex-col rounded-2xl border border-white/10 p-5 transition-colors duration-300 sm:p-6 ${styles.hover}`}
+        className={`glass-panel flex h-full flex-col justify-between rounded-2xl border border-white/10 p-5 transition-colors duration-300 ${styles.hover}`}
       >
-        <div className="mb-4 flex items-start gap-3.5">
-          <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${styles.badge}`}
-          >
-            <PortfolioIcon name={group.icon} className="h-5 w-5" />
+        <div className="space-y-4">
+          <div className="flex items-start gap-3">
+            <div
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${styles.badge}`}
+            >
+              <PortfolioIcon name={group.icon} className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-white sm:text-base">
+                {group.category}
+              </h3>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
+                {group.usageSummary}
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-base font-semibold text-white sm:text-lg">
-              {group.category}
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-400">
-              {group.description}
-            </p>
+
+          <div className="flex flex-wrap gap-1.5">
+            {group.skills.map((skill) => (
+              <span
+                key={skill.name}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/8 bg-white/[0.02] px-2.5 py-1 text-[11px] font-medium text-slate-200"
+              >
+                <PortfolioIcon
+                  name={skill.icon}
+                  className={`h-3 w-3 shrink-0 ${styles.icon}`}
+                />
+                <span>{skill.name}</span>
+              </span>
+            ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {group.skills.map((skill) => (
-            <div
-              key={skill.name}
-              className="flex items-center gap-2.5 rounded-xl border border-white/8 bg-white/[0.02] px-3 py-2 text-xs text-slate-200 transition-colors hover:border-white/20 hover:bg-white/[0.05]"
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-white/8 pt-3">
+          <span className="font-mono text-[10px] text-slate-500">Used in:</span>
+          {group.usedIn.map((proj) => (
+            <Link
+              key={proj.id}
+              href={`/projects/${proj.id}`}
+              className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-slate-300 transition-colors hover:border-[#FF7900]/50 hover:text-[#FF7900]"
             >
-              <PortfolioIcon
-                name={skill.icon}
-                className={`h-3.5 w-3.5 shrink-0 ${styles.icon}`}
-              />
-              <span className="truncate font-medium">{skill.name}</span>
-            </div>
+              {proj.title}
+            </Link>
           ))}
         </div>
       </div>
@@ -90,8 +105,8 @@ function SkillGroupCard({
 }
 
 /**
- * Consolidated Technical Expertise (6 categories) and Engineering Highlights
- * linking verified capabilities directly to portfolio projects.
+ * Eight-category Technical Expertise grid showing how technologies were
+ * actually used across projects, plus consolidated Engineering Highlights.
  */
 export function SkillsSection() {
   return (
@@ -101,12 +116,12 @@ export function SkillsSection() {
           <FadeIn>
             <SectionHeading
               eyebrow="Technical Expertise"
-              title="Full-Stack, AI/ML & Cloud Engineering Stack"
-              description="Technologies applied across multi-agent AI platforms, RAG pipelines, FastAPI/Flask backends, relational/vector databases, and cloud deployments."
+              title="Eight Core Engineering Domains"
+              description="Verified technologies connected directly to the projects where they were designed, built, and deployed."
             />
           </FadeIn>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
             {skillGroups.map((group, index) => (
               <SkillGroupCard key={group.id} group={group} index={index} />
             ))}

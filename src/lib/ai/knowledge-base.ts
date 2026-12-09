@@ -110,7 +110,9 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
       content: [
         `Category: ${group.category}`,
         `Overview: ${group.description}`,
+        `Applied Usage: ${group.usageSummary}`,
         `Skills: ${group.skills.map((s) => s.name).join(", ")}`,
+        `Used In: ${group.usedIn.map((p) => `${p.title} (/projects/${p.id})`).join(", ")}`,
       ].join("\n"),
     });
   }
@@ -166,6 +168,9 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
           : null,
         project.adminCapabilities
           ? `Admin/Seller Portals: ${project.adminCapabilities.join("; ")}`
+          : null,
+        project.verifiedResults
+          ? `Verified Results: ${project.verifiedResults.join("; ")}`
           : null,
         `Key Features: ${project.keyFeatures.join("; ")}`,
         `Technology Stack: ${project.tags.join(", ")}`,

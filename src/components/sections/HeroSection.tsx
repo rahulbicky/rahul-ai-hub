@@ -12,6 +12,8 @@ import {
   LeetCodeIcon,
   LinkedInIcon,
 } from "@/components/ui/SocialIcons";
+import { HeroNeuralBrain } from "@/components/visuals/HeroNeuralBrain";
+import { HeroParticleWave } from "@/components/visuals/HeroParticleWave";
 import { siteConfig } from "@/data/site";
 
 /**
@@ -151,52 +153,50 @@ export function HeroSection() {
               </div>
             </motion.div>
 
-            {/* Right Portrait Column with Modern Orange Geometric Backdrop */}
+            {/* Right Portrait Column: Neural Brain + Glowing Orange Halo + Full Upper-Body Portrait */}
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.08, ease: "easeOut" }}
-              className="relative flex justify-center lg:col-span-5"
+              className="relative flex items-end justify-center lg:col-span-5"
             >
-              <div className="relative flex h-[340px] w-[290px] items-end justify-center sm:h-[420px] sm:w-[360px] lg:h-[450px] lg:w-[385px]">
-                {/* Soft ambient orange radial light */}
+              <div className="relative flex h-[400px] w-full max-w-[340px] items-end justify-center sm:h-[460px] sm:max-w-[400px] lg:h-[520px] lg:max-w-[450px]">
+                {/* Animated Neural Network Brain behind and slightly left of portrait */}
+                <div className="pointer-events-none absolute -left-8 top-4 h-52 w-52 opacity-85 sm:-left-16 sm:top-6 sm:h-64 sm:w-64 lg:-left-20 lg:h-72 lg:w-72">
+                  <HeroNeuralBrain />
+                </div>
+
+                {/* Animated Orange Particle Wave along the lower hero portrait */}
+                <div className="pointer-events-none absolute -inset-x-10 bottom-0 h-44 opacity-85 sm:-inset-x-16 sm:h-48">
+                  <HeroParticleWave />
+                </div>
+
+                {/* Soft ambient orange radial glow */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-[45%] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FF7900]/18 blur-[72px] sm:h-80 sm:w-80"
+                  className="pointer-events-none absolute left-1/2 top-[44%] h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FF7900]/22 blur-[75px] sm:h-[360px] sm:w-[360px]"
                 />
 
-                {/* Modern Orange Geometric Layered Frame */}
+                {/* Large Neon-Orange Glowing Circular Halo (behind portrait, non-clipping) */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-6 bottom-6 top-10 rotate-3 rounded-3xl border border-[#FF7900]/30 bg-gradient-to-br from-[#FF7900]/12 via-transparent to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-4 bottom-4 top-8 -rotate-2 rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent"
+                  className="pointer-events-none absolute left-1/2 top-[44%] h-[270px] w-[270px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[#FF7900] shadow-[0_0_45px_rgba(255,121,0,0.65),inset_0_0_32px_rgba(255,121,0,0.22)] sm:h-[330px] sm:w-[330px] lg:h-[365px] lg:w-[365px]"
                 />
 
-                {/* Clean Upper-Body Portrait with Smooth Bottom Blend */}
-                <div className="relative z-10 h-full w-full overflow-hidden rounded-3xl">
+                {/* Full Upper-Body Portrait in front of the glowing ring */}
+                <div className="relative z-10 h-full w-full">
                   <Image
-                    src={siteConfig.profileImage}
+                    src="/images/profile-hero.png"
                     alt={`${siteConfig.name} — ${siteConfig.title}`}
                     fill
                     priority
-                    sizes="(max-width: 640px) 290px, (max-width: 1024px) 360px, 385px"
-                    className="object-contain object-bottom drop-shadow-[0_14px_28px_rgba(0,0,0,0.85)]"
+                    sizes="(max-width: 640px) 340px, (max-width: 1024px) 400px, 450px"
+                    className="object-contain object-bottom drop-shadow-[0_16px_32px_rgba(0,0,0,0.85)]"
                   />
-                  {/* Smooth bottom gradient fade into deep navy-black #06080f */}
+                  {/* Smooth bottom gradient fade into #06080f with no rectangular edges */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#06080f] via-[#06080f]/80 to-transparent"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-[#06080f]/55 to-transparent"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-[#06080f]/55 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-gradient-to-t from-[#06080f] via-[#06080f]/70 to-transparent"
                   />
                 </div>
               </div>

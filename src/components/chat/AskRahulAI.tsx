@@ -8,11 +8,11 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
   ArrowUpRight,
-  Bot,
   Check,
   Copy,
   Maximize2,
@@ -24,7 +24,7 @@ import {
   Send,
   Sparkles,
   Square,
-  Trash2,
+  SquarePen,
   X,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -75,7 +75,11 @@ function isSafeHref(href?: string): boolean {
 /**
  * Advances rendered text to the next word boundary for smooth ChatGPT-like streaming.
  */
-function nextWordBoundary(text: string, currentLen: number, wordsPerStep: number): number {
+function nextWordBoundary(
+  text: string,
+  currentLen: number,
+  wordsPerStep: number
+): number {
   let idx = currentLen;
   let words = 0;
   const len = text.length;
@@ -88,9 +92,9 @@ function nextWordBoundary(text: string, currentLen: number, wordsPerStep: number
 }
 
 /**
- * Floating recruiter-facing AI portfolio assistant ("Ask Rahul AI") with
- * real-time SSE streaming, adaptive word-by-word rendering, generation controls,
- * safe GFM Markdown, and smart auto-scroll.
+ * ChatGPT-style opaque dark-navy AI portfolio assistant ("Ask Rahul AI")
+ * with subtle fixed portrait watermark, real-time Groq SSE streaming,
+ * top-anchored response reading, and recruiter-focused controls.
  */
 export function AskRahulAI() {
   const [isOpen, setIsOpen] = useState(false);
@@ -101,12 +105,16 @@ export function AskRahulAI() {
   const [statusLabel, setStatusLabel] = useState<string | null>(null);
   const [activeStreamId, setActiveStreamId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [userScrolledUp, setUserScrolledUp] = useState(false);
+
+  // Smart scroll states: never force-scroll away from the top of a new answer
+  const [followBottom, setFollowBottom] = useState(false);
+  const [hasContentBelow, setHasContentBelow] = useState(false);
 
   const shouldReduceMotion = useReducedMotion();
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const messageRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const msgCounterRef = useRef(0);
 
   // Progressive rendering queue state for active LLM stream
@@ -120,25 +128,43 @@ export function AskRahulAI() {
     return `${prefix}-${msgCounterRef.current}`;
   }, []);
 
+  const updateScrollIndicators = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setHasContentBelow(distanceFromBottom > 24);
+    setFollowBottom(distanceFromBottom <= 16);
+  }, []);
+
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
     const el = scrollRef.current;
     if (!el) return;
     el.scrollTo({ top: el.scrollHeight, behavior });
-    setUserScrolledUp(false);
+    setFollowBottom(true);
+    setHasContentBelow(false);
   }, []);
 
-  const handleScroll = useCallback(() => {
+  // Only follow bottom if the user explicitly scrolled to the bottom or clicked Scroll to Bottom
+  useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    setUserScrolledUp(distanceFromBottom > 56);
-  }, []);
-
-  useEffect(() => {
-    if (!userScrolledUp && scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    if (followBottom) {
+      el.scrollTop = el.scrollHeight;
     }
-  }, [messages, statusLabel, isOpen, userScrolledUp]);
+    const id = window.requestAnimationFrame(() => {
+      const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+      setHasContentBelow(distance > 24);
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [messages, statusLabel, followBottom]);
+
+  // Auto-resize textarea cleanly
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+  }, [input]);
 
   useEffect(() => {
     if (isOpen) {
@@ -256,8 +282,7 @@ export function AskRahulAI() {
 
       setIsStreaming(true);
       setActiveStreamId(targetMessageId);
-      setStatusLabel("Understanding your question...");
-      setUserScrolledUp(false);
+      setStatusLabel("Thinking...");
 
       const controller = new AbortController();
       abortRef.current = controller;
@@ -479,12 +504,30 @@ export function AskRahulAI() {
     [cancelRaf, startAdaptiveReveal]
   );
 
+  /**
+   * Positions the newly submitted user message near the top of the viewport
+   * so the assistant response can be read naturally from its beginning.
+   */
+  const anchorQuestionToTop = useCallback((userMsgId: string) => {
+    setFollowBottom(false);
+    window.requestAnimationFrame(() => {
+      const container = scrollRef.current;
+      const msgEl = messageRefs.current[userMsgId];
+      if (!container || !msgEl) return;
+      container.scrollTo({
+        top: Math.max(0, msgEl.offsetTop - 14),
+        behavior: "smooth",
+      });
+    });
+  }, []);
+
   const handleSend = (text?: string) => {
     const trimmed = (text ?? input).trim();
     if (!trimmed || isStreaming) return;
 
+    const userMsgId = nextId("usr");
     const userMsg: UIMessage = {
-      id: nextId("usr"),
+      id: userMsgId,
       role: "user",
       content: trimmed,
       timestamp: formatTime(),
@@ -502,6 +545,7 @@ export function AskRahulAI() {
     setMessages([...nextConversation, assistantPlaceholder]);
     if (!text) setInput("");
 
+    anchorQuestionToTop(userMsgId);
     void streamRequest(nextConversation, assistantId);
   };
 
@@ -512,7 +556,6 @@ export function AskRahulAI() {
     const targetMsg = messages[idx];
     if (!targetMsg || targetMsg.role !== "assistant") return;
 
-    // Clear incomplete flag and continue appending seamlessly
     const updatedHistory = messages.slice(0, idx + 1).map((m) =>
       m.id === messageId ? { ...m, isIncomplete: false, isError: false } : m
     );
@@ -532,6 +575,7 @@ export function AskRahulAI() {
     if (lastUserIndex === -1) return;
 
     const targetUserIdx = messages.length - 1 - lastUserIndex;
+    const userMsg = messages[targetUserIdx];
     const baseConversation = messages.slice(0, targetUserIdx + 1);
     const assistantId = nextId("ast");
     const assistantPlaceholder: UIMessage = {
@@ -542,6 +586,7 @@ export function AskRahulAI() {
     };
 
     setMessages([...baseConversation, assistantPlaceholder]);
+    if (userMsg) anchorQuestionToTop(userMsg.id);
     void streamRequest(baseConversation, assistantId);
   };
 
@@ -567,10 +612,12 @@ export function AskRahulAI() {
     }
   };
 
-  const handleClear = () => {
+  const handleNewChat = () => {
     if (isStreaming) stopGeneration();
     setMessages([]);
-    setUserScrolledUp(false);
+    setFollowBottom(false);
+    setHasContentBelow(false);
+    inputRef.current?.focus();
   };
 
   return (
@@ -580,33 +627,25 @@ export function AskRahulAI() {
         {!isOpen && (
           <motion.button
             type="button"
-            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={
-              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9 }
+              shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }
             }
-            whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
             onClick={() => setIsOpen(true)}
             aria-label="Open Ask Rahul AI assistant"
-            className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-full border border-[#FF7900]/60 bg-[#0b0b0e]/90 px-4 py-3 text-sm font-semibold text-white shadow-[0_0_30px_rgba(255,121,0,0.35)] backdrop-blur-xl transition-colors hover:border-[#FF7900] hover:bg-[#121216] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
+            className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-full border border-[#FF7900]/65 bg-[#0B0F19] px-4 py-3 text-sm font-semibold text-white shadow-[0_8px_28px_rgba(0,0,0,0.65)] transition-colors hover:border-[#FF7900] hover:bg-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
           >
-            <motion.span
-              animate={
-                shouldReduceMotion
-                  ? undefined
-                  : { rotate: [0, 8, -8, 0], scale: [1, 1.08, 1] }
-              }
-              transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF7900] text-[#080808] shadow-[0_0_16px_#FF7900]"
-            >
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF7900] text-[#0B0F19]">
               <Sparkles className="h-4 w-4" />
-            </motion.span>
+            </span>
             <span>Ask Rahul AI</span>
           </motion.button>
         )}
       </AnimatePresence>
 
-      {/* Chat Window */}
+      {/* Fully Opaque Dark-Navy Chat Window (#0B0F19) */}
       <AnimatePresence>
         {isOpen && (
           <motion.section
@@ -616,55 +655,62 @@ export function AskRahulAI() {
             initial={
               shouldReduceMotion
                 ? { opacity: 1 }
-                : { opacity: 0, y: 18, scale: 0.97 }
+                : { opacity: 0, y: 16, scale: 0.98 }
             }
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={
               shouldReduceMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: 18, scale: 0.97 }
+                : { opacity: 0, y: 16, scale: 0.98 }
             }
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className={`glass-panel orange-glow-border fixed z-50 flex flex-col overflow-hidden bg-[#080808]/95 ${
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className={`fixed z-50 flex flex-col overflow-hidden border border-[#FF7900]/35 bg-[#0B0F19] shadow-[0_24px_64px_rgba(0,0,0,0.85)] ${
               isExpanded
                 ? "inset-0 sm:inset-6 sm:rounded-2xl"
-                : "inset-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[620px] sm:w-[440px] sm:rounded-2xl"
+                : "inset-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[640px] sm:w-[460px] sm:rounded-2xl"
             }`}
           >
-            {/* Header */}
-            <header className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#0d0d10]/90 px-4 py-3">
+            {/* Opaque Header */}
+            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#0E1424] px-4 py-3">
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#FF7900]/50 bg-[#FF7900]/15 text-[#FF7900] shadow-[0_0_18px_rgba(255,121,0,0.28)]">
-                  <Bot className="h-5 w-5" />
+                <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-[#FF7900]/65 bg-[#0B0F19]">
+                  <Image
+                    src="/images/profile-portrait.png"
+                    alt="Rahul Kumar avatar"
+                    fill
+                    sizes="36px"
+                    className="object-cover object-top"
+                  />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-white">
-                    Ask Rahul AI
-                  </h2>
-                  <p className="truncate text-[11px] text-gray-400">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-sm font-semibold text-white">
+                      Ask Rahul AI
+                    </h2>
+                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                  </div>
+                  <p className="truncate text-[11px] text-slate-400">
                     Your intelligent guide to Rahul&apos;s portfolio.
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-1">
-                {messages.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleClear}
-                    aria-label="Clear conversation"
-                    title="Clear conversation"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/[0.06] hover:text-[#FF7900]"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={handleNewChat}
+                  aria-label="New chat"
+                  title="New Chat"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-[#FF7900]"
+                >
+                  <SquarePen className="h-4 w-4" />
+                </button>
                 <button
                   type="button"
                   onClick={() => setIsExpanded((prev) => !prev)}
                   aria-label={isExpanded ? "Restore chat size" : "Expand chat"}
-                  title={isExpanded ? "Restore size" : "Expand"}
-                  className="hidden h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/[0.06] hover:text-[#FF7900] sm:inline-flex"
+                  title={isExpanded ? "Minimize Window" : "Expand"}
+                  className="hidden h-8 w-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-[#FF7900] sm:inline-flex"
                 >
                   {isExpanded ? (
                     <Minimize2 className="h-4 w-4" />
@@ -677,7 +723,7 @@ export function AskRahulAI() {
                   onClick={() => setIsOpen(false)}
                   aria-label="Minimize chat"
                   title="Minimize"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/[0.06] hover:text-[#FF7900]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-[#FF7900]"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
@@ -686,32 +732,69 @@ export function AskRahulAI() {
                   onClick={() => setIsOpen(false)}
                   aria-label="Close chat"
                   title="Close"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/[0.08] hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
             </header>
 
-            {/* Messages Area */}
-            <div className="relative flex-1 overflow-hidden">
+            {/* Opaque Message Area with Fixed Personalized Photo Watermark */}
+            <div className="relative flex-1 overflow-hidden bg-[#0B0F19]">
+              {/* Fixed subtle watermark inside the message area only */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+              >
+                <Image
+                  src="/images/chat-background.webp"
+                  alt=""
+                  fill
+                  sizes="460px"
+                  className="object-cover object-top opacity-[0.11]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#0B0F19]/45 via-[#0B0F19]/55 to-[#0B0F19]/85" />
+              </div>
+
+              {/* Scrollable Conversation Container */}
               <div
                 ref={scrollRef}
-                onScroll={handleScroll}
-                className="h-full space-y-4 overflow-y-auto scroll-auto px-4 py-4"
+                onScroll={updateScrollIndicators}
+                className="relative z-10 h-full space-y-5 overflow-y-auto scroll-auto px-4 py-5"
               >
                 {messages.length === 0 ? (
-                  <div className="space-y-4">
-                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-xs leading-relaxed text-gray-300">
-                      Hi! I&apos;m{" "}
-                      <strong className="text-white">Ask Rahul AI</strong>. Ask
-                      me anything about Rahul Kumar&apos;s background at{" "}
-                      <span className="text-[#FF7900]">IIIT Lucknow</span>, his
-                      technical skills, featured projects, research interests, or
-                      contact links.
+                  <div className="space-y-5">
+                    {/* Personalized Welcome Card */}
+                    <div className="rounded-2xl border border-white/10 bg-[#111827]/95 p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#FF7900]/60 bg-[#0B0F19]">
+                          <Image
+                            src="/images/profile-portrait.png"
+                            alt="Rahul Kumar"
+                            fill
+                            sizes="44px"
+                            className="object-cover object-top"
+                          />
+                        </div>
+                        <div>
+                          <h3 className="text-sm font-semibold text-white">
+                            Welcome to Ask Rahul AI
+                          </h3>
+                          <p className="text-xs text-slate-400">
+                            AI/ML Engineer • Full Stack Developer • IIIT Lucknow
+                          </p>
+                        </div>
+                      </div>
+                      <p className="mt-3 text-xs leading-relaxed text-slate-300">
+                        Ask recruiter-focused questions about Rahul&apos;s
+                        flagship projects (ManasBot, Multi-Agent AI Research
+                        Assistant, FutureBox), backend/AI stack, Teaching
+                        Assistant role, or resume.
+                      </p>
                     </div>
 
-                    <div className="space-y-2">
+                    {/* Recruiter Suggested Questions */}
+                    <div className="space-y-2.5">
                       <p className="font-mono text-[10px] uppercase tracking-widest text-[#FF7900]">
                         Suggested Questions
                       </p>
@@ -721,7 +804,7 @@ export function AskRahulAI() {
                             key={q}
                             type="button"
                             onClick={() => handleSend(q)}
-                            className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-1.5 text-left text-xs text-gray-200 transition-colors hover:border-[#FF7900]/50 hover:bg-[#FF7900]/10 hover:text-white"
+                            className="rounded-xl border border-white/10 bg-[#111827]/90 px-3 py-2 text-left text-xs text-slate-200 transition-colors hover:border-[#FF7900]/60 hover:bg-[#192236] hover:text-white"
                           >
                             {q}
                           </button>
@@ -740,87 +823,110 @@ export function AskRahulAI() {
                     return (
                       <div
                         key={msg.id}
+                        ref={(el) => {
+                          messageRefs.current[msg.id] = el;
+                        }}
                         className={`flex flex-col ${
                           isUser ? "items-end" : "items-start"
                         }`}
                       >
                         <div
-                          className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed sm:text-sm ${
-                            isUser
-                              ? "bg-[#FF7900] font-medium text-[#080808]"
-                              : "border border-white/10 bg-white/[0.04] text-gray-200"
+                          className={`flex w-full gap-2.5 ${
+                            isUser ? "justify-end" : "justify-start"
                           }`}
                         >
-                          {isUser ? (
-                            <p className="whitespace-pre-wrap">{msg.content}</p>
-                          ) : msg.content ? (
-                            <div className="min-w-0 space-y-2">
-                              {msg.mode === "fallback" && (
-                                <div className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-gray-400">
-                                  <span>Knowledge-Base Fallback</span>
-                                </div>
-                              )}
-                              <div
-                                className={`prose prose-invert prose-xs max-w-none space-y-2 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_a]:text-[#FF7900] [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-[#FF7900] [&_blockquote]:pl-3 [&_blockquote]:text-gray-300 [&_code]:rounded [&_code]:bg-black/50 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[11px] [&_code]:text-[#FF7900] [&_h1]:text-sm [&_h1]:font-semibold [&_h1]:text-white [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:text-white [&_h3]:text-xs [&_h3]:font-semibold [&_h3]:text-white [&_li]:ml-4 [&_li]:list-disc [&_ol_li]:list-decimal [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-white/10 [&_pre]:bg-black/60 [&_pre]:p-3 [&_strong]:text-white [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-xs [&_td]:border [&_td]:border-white/10 [&_td]:px-2.5 [&_td]:py-1.5 [&_th]:border [&_th]:border-white/10 [&_th]:bg-white/[0.05] [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-white ${
-                                  isThisStreaming && !shouldReduceMotion
-                                    ? "streaming-cursor"
-                                    : ""
-                                }`}
-                              >
-                                <ReactMarkdown
-                                  remarkPlugins={[remarkGfm]}
-                                  skipHtml
-                                  components={{
-                                    table: ({ children }) => (
-                                      <div className="overflow-x-auto">
-                                        <table>{children}</table>
-                                      </div>
-                                    ),
-                                    a: ({ href, children }) =>
-                                      isSafeHref(href) ? (
-                                        <a
-                                          href={href}
-                                          target={
-                                            href?.startsWith("http")
-                                              ? "_blank"
-                                              : undefined
-                                          }
-                                          rel={
-                                            href?.startsWith("http")
-                                              ? "noopener noreferrer"
-                                              : undefined
-                                          }
-                                        >
-                                          {children}
-                                        </a>
-                                      ) : (
-                                        <span>{children}</span>
-                                      ),
-                                  }}
-                                >
-                                  {msg.content}
-                                </ReactMarkdown>
-                              </div>
-                            </div>
-                          ) : (
-                            <div
-                              aria-live="polite"
-                              className="flex items-center gap-2.5 py-0.5 text-xs text-gray-300"
-                            >
-                              <span className="relative flex h-2.5 w-2.5">
-                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF7900] opacity-75" />
-                                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FF7900]" />
-                              </span>
-                              <span className="font-medium text-gray-200">
-                                {statusLabel ?? "Generating response..."}
-                              </span>
+                          {!isUser && (
+                            <div className="relative mt-0.5 h-7 w-7 shrink-0 overflow-hidden rounded-full border border-[#FF7900]/50 bg-[#0B0F19]">
+                              <Image
+                                src="/images/profile-portrait.png"
+                                alt="Rahul AI"
+                                fill
+                                sizes="28px"
+                                className="object-cover object-top"
+                              />
                             </div>
                           )}
+
+                          <div
+                            className={`max-w-[86%] rounded-2xl px-4 py-3 text-xs leading-relaxed sm:text-sm ${
+                              isUser
+                                ? "border border-[#FF7900]/45 bg-[#1B1512] text-white"
+                                : "border border-white/10 bg-[#121826]/95 text-slate-200"
+                            }`}
+                          >
+                            {isUser ? (
+                              <p className="whitespace-pre-wrap">
+                                {msg.content}
+                              </p>
+                            ) : msg.content ? (
+                              <div className="min-w-0 space-y-2">
+                                {msg.mode === "fallback" && (
+                                  <div className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-slate-400">
+                                    <span>Knowledge-Base Fallback</span>
+                                  </div>
+                                )}
+                                <div
+                                  className={`prose prose-invert prose-xs max-w-none space-y-2 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_a]:text-[#FF7900] [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-[#FF7900] [&_blockquote]:pl-3 [&_blockquote]:text-slate-300 [&_code]:rounded [&_code]:bg-[#0B0F19] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[11px] [&_code]:text-[#FF7900] [&_h1]:text-sm [&_h1]:font-semibold [&_h1]:text-white [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:text-white [&_h3]:text-xs [&_h3]:font-semibold [&_h3]:text-white [&_li]:ml-4 [&_li]:list-disc [&_ol_li]:list-decimal [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-white/10 [&_pre]:bg-[#080B12] [&_pre]:p-3 [&_strong]:text-white [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-xs [&_td]:border [&_td]:border-white/10 [&_td]:px-2.5 [&_td]:py-1.5 [&_th]:border [&_th]:border-white/10 [&_th]:bg-white/[0.05] [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-white ${
+                                    isThisStreaming && !shouldReduceMotion
+                                      ? "streaming-cursor"
+                                      : ""
+                                  }`}
+                                >
+                                  <ReactMarkdown
+                                    remarkPlugins={[remarkGfm]}
+                                    skipHtml
+                                    components={{
+                                      table: ({ children }) => (
+                                        <div className="overflow-x-auto">
+                                          <table>{children}</table>
+                                        </div>
+                                      ),
+                                      a: ({ href, children }) =>
+                                        isSafeHref(href) ? (
+                                          <a
+                                            href={href}
+                                            target={
+                                              href?.startsWith("http")
+                                                ? "_blank"
+                                                : undefined
+                                            }
+                                            rel={
+                                              href?.startsWith("http")
+                                                ? "noopener noreferrer"
+                                                : undefined
+                                            }
+                                          >
+                                            {children}
+                                          </a>
+                                        ) : (
+                                          <span>{children}</span>
+                                        ),
+                                    }}
+                                  >
+                                    {msg.content}
+                                  </ReactMarkdown>
+                                </div>
+                              </div>
+                            ) : (
+                              <div
+                                aria-live="polite"
+                                className="flex items-center gap-2.5 py-0.5 text-xs text-slate-300"
+                              >
+                                <span className="relative flex h-2.5 w-2.5">
+                                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF7900] opacity-75" />
+                                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FF7900]" />
+                                </span>
+                                <span className="font-medium text-slate-200">
+                                  {statusLabel ?? "Thinking..."}
+                                </span>
+                              </div>
+                            )}
+                          </div>
                         </div>
 
                         {/* Sources */}
                         {!isUser && msg.sources && msg.sources.length > 0 && (
-                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          <div className="mt-2 flex flex-wrap gap-1.5 pl-9">
                             {msg.sources.map((src) => (
                               <a
                                 key={src.id}
@@ -840,7 +946,11 @@ export function AskRahulAI() {
                         )}
 
                         {/* Footer Meta & Generation Controls */}
-                        <div className="mt-1 flex flex-wrap items-center gap-2.5 text-[10px] text-gray-500">
+                        <div
+                          className={`mt-1.5 flex flex-wrap items-center gap-2.5 text-[10px] text-slate-500 ${
+                            isUser ? "" : "pl-9"
+                          }`}
+                        >
                           <span>{msg.timestamp}</span>
                           {!isUser && msg.content && !isThisStreaming && (
                             <>
@@ -848,7 +958,8 @@ export function AskRahulAI() {
                                 type="button"
                                 onClick={() => handleCopy(msg.id, msg.content)}
                                 aria-label="Copy response"
-                                className="inline-flex items-center gap-1 text-gray-400 transition-colors hover:text-[#FF7900]"
+                                title="Copy response"
+                                className="inline-flex items-center gap-1 text-slate-400 transition-colors hover:text-[#FF7900]"
                               >
                                 {copiedId === msg.id ? (
                                   <>
@@ -868,6 +979,7 @@ export function AskRahulAI() {
                                   type="button"
                                   onClick={() => handleContinue(msg.id)}
                                   aria-label="Continue response"
+                                  title="Continue response"
                                   className="inline-flex items-center gap-1 text-[#FF7900] transition-colors hover:text-[#ff9838]"
                                 >
                                   <Play className="h-3 w-3" />
@@ -884,7 +996,12 @@ export function AskRahulAI() {
                                       ? "Retry request"
                                       : "Regenerate response"
                                   }
-                                  className="inline-flex items-center gap-1 text-gray-400 transition-colors hover:text-[#FF7900]"
+                                  title={
+                                    msg.isError
+                                      ? "Retry request"
+                                      : "Regenerate response"
+                                  }
+                                  className="inline-flex items-center gap-1 text-slate-400 transition-colors hover:text-[#FF7900]"
                                 >
                                   {msg.isError ? (
                                     <>
@@ -910,17 +1027,22 @@ export function AskRahulAI() {
                 )}
               </div>
 
-              {/* Scroll to Bottom Button */}
+              {/* Floating Scroll to Bottom Button */}
               <AnimatePresence>
-                {userScrolledUp && messages.length > 0 && (
+                {hasContentBelow && messages.length > 0 && (
                   <motion.button
                     type="button"
-                    initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                    initial={
+                      shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }
+                    }
                     animate={{ opacity: 1, y: 0 }}
-                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                    exit={
+                      shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }
+                    }
                     onClick={() => scrollToBottom("smooth")}
                     aria-label="Scroll to bottom"
-                    className="absolute bottom-3 right-4 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#FF7900]/60 bg-[#0d0d10]/95 text-[#FF7900] shadow-[0_0_16px_rgba(255,121,0,0.3)] transition-colors hover:bg-[#FF7900] hover:text-[#080808]"
+                    title="Scroll to bottom"
+                    className="absolute bottom-3 right-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FF7900]/70 bg-[#0E1424] text-[#FF7900] shadow-lg transition-colors hover:bg-[#FF7900] hover:text-[#0B0F19]"
                   >
                     <ArrowDown className="h-4 w-4" />
                   </motion.button>
@@ -928,10 +1050,10 @@ export function AskRahulAI() {
               </AnimatePresence>
             </div>
 
-            {/* Input Form */}
+            {/* Opaque Input Area */}
             <form
               onSubmit={handleSubmit}
-              className="border-t border-white/10 bg-[#0d0d10]/90 p-3"
+              className="shrink-0 border-t border-white/10 bg-[#0E1424] p-3"
             >
               <div className="flex items-end gap-2">
                 <textarea
@@ -941,18 +1063,18 @@ export function AskRahulAI() {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
                   maxLength={1000}
-                  placeholder="Ask about Rahul's skills, projects, or education..."
+                  placeholder="Ask about Rahul's skills, projects, or experience..."
                   aria-label="Ask Rahul AI input"
-                  className="max-h-28 min-h-[40px] flex-1 resize-none rounded-xl border border-white/10 bg-[#080808] px-3 py-2 text-xs text-white placeholder:text-gray-500 focus:border-[#FF7900] focus:outline-none sm:text-sm"
+                  className="max-h-32 min-h-[42px] flex-1 resize-none rounded-xl border border-white/12 bg-[#0B0F19] px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-[#FF7900] focus:outline-none sm:text-sm"
                 />
 
                 {isStreaming ? (
                   <button
                     type="button"
                     onClick={stopGeneration}
-                    aria-label="Stop generation"
+                    aria-label="Stop generating"
                     title="Stop generating"
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[#FF7900]/60 bg-[#FF7900]/15 px-3 text-xs font-medium text-[#FF7900] transition-colors hover:bg-[#FF7900]/25"
+                    className="inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[#FF7900]/65 bg-[#FF7900]/15 px-3.5 text-xs font-semibold text-[#FF7900] transition-colors hover:bg-[#FF7900]/25"
                   >
                     <Square className="h-3.5 w-3.5 fill-current" />
                     <span>Stop</span>
@@ -962,7 +1084,8 @@ export function AskRahulAI() {
                     type="submit"
                     disabled={!input.trim()}
                     aria-label="Send message"
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FF7900] text-[#080808] shadow-[0_0_16px_rgba(255,121,0,0.35)] transition-all hover:bg-[#ff8c24] disabled:cursor-not-allowed disabled:opacity-40"
+                    title="Send message"
+                    className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[#FF7900] text-[#0B0F19] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Send className="h-4 w-4" />
                   </button>

@@ -335,6 +335,26 @@ export default async function ProjectCaseStudyPage({
             </div>
           )}
 
+          {/* Verified Results */}
+          {project.verifiedResults && project.verifiedResults.length > 0 && (
+            <div className="glass-panel rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.03] p-6">
+              <h2 className="font-mono text-xs uppercase tracking-wider text-emerald-400">
+                Verified Results
+              </h2>
+              <ul className="mt-3 space-y-2.5">
+                {project.verifiedResults.map((result) => (
+                  <li
+                    key={result}
+                    className="flex items-start gap-2.5 text-sm text-slate-200"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    <span>{result}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {/* Future Improvements (Proposed Work) */}
           {project.futureImprovements &&
             project.futureImprovements.length > 0 && (

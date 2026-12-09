@@ -28,6 +28,7 @@ export const aboutConfig: AboutConfig = {
   },
   accomplishment: {
     title: "IIT JAM 2025 (Mathematics)",
-    detail: "All India Rank 1123",
+    detail:
+      "Qualified IIT JAM 2025 (Mathematics) — Ranked among the Top 10% of candidates nationwide (AIR 1123).",
   },
 };

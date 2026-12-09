@@ -109,6 +109,7 @@ export interface ProjectItem {
   keyFeatures: string[];
   challenges?: string[];
   implementedSolutions?: string[];
+  verifiedResults?: string[];
   futureImprovements?: string[];
   architectureDiagram?: ArchitectureDiagramSpec;
   icon: IconName;
@@ -122,6 +123,8 @@ export interface SkillGroup {
   id: string;
   category: string;
   description: string;
+  usageSummary: string;
+  usedIn: Array<{ id: string; title: string }>;
   icon: IconName;
   accent: AccentTone;
   skills: Array<{ name: string; icon: IconName }>;

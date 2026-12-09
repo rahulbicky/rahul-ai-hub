@@ -28,7 +28,7 @@ export const educationItems: EducationItem[] = [
     status: "Completed",
     logoPath: null,
     highlights: [
-      "Qualified IIT JAM 2025 (Mathematics) with All India Rank 1123",
+      "Qualified IIT JAM 2025 (Mathematics) — Ranked among the Top 10% of candidates nationwide (AIR 1123 out of 12,079 appeared candidates)",
       "Mathematical foundation in linear algebra, probability, calculus, and optimization for ML/DL",
     ],
   },
