@@ -16,6 +16,8 @@ import {
   Check,
   Copy,
   Maximize2,
+  Mic,
+  MicOff,
   Minimize2,
   Minus,
   Play,
@@ -42,16 +44,18 @@ interface UIMessage {
   isError?: boolean;
 }
 
+const CHAT_HISTORY_KEY = "ask-rahul-ai-history";
+
 const SUGGESTED_QUESTIONS = [
-  "What are Rahul's strongest technical skills?",
+  "Who is Rahul Kumar?",
+  "Tell me about his research.",
+  "What projects has he developed?",
+  "What are his technical skills?",
+  "Show me his resume.",
+  "How can I contact him?",
+  "Is he available for opportunities?",
   "Explain the ManasBot architecture.",
   "What makes the Multi-Agent AI Research Assistant unique?",
-  "Does Rahul have full-stack development experience?",
-  "What backend technologies does Rahul use?",
-  "What are Rahul's research interests?",
-  "Tell me about Rahul's Teaching Assistant experience.",
-  "Where can I download Rahul's resume?",
-  "What are Rahul's GitHub and LeetCode profiles?",
 ];
 
 function formatTime(): string {
@@ -105,6 +109,8 @@ export function AskRahulAI() {
   const [statusLabel, setStatusLabel] = useState<string | null>(null);
   const [activeStreamId, setActiveStreamId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [isListening, setIsListening] = useState(false);
 
   // Smart scroll states: never force-scroll away from the top of a new answer
   const [followBottom, setFollowBottom] = useState(false);
@@ -112,6 +118,7 @@ export function AskRahulAI() {
 
   const shouldReduceMotion = useReducedMotion();
   const abortRef = useRef<AbortController | null>(null);
+  const chatWindowRef = useRef<HTMLElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const messageRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -180,6 +187,93 @@ export function AskRahulAI() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
+
+  // Check optional browser speech recognition & restore local chat history
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (!active) return;
+      const w = window as unknown as {
+        SpeechRecognition?: unknown;
+        webkitSpeechRecognition?: unknown;
+      };
+      if (w.SpeechRecognition || w.webkitSpeechRecognition) {
+        setSpeechSupported(true);
+      }
+      try {
+        const saved = window.localStorage.getItem(CHAT_HISTORY_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved) as UIMessage[];
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setMessages(parsed.slice(-20));
+          }
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Persist browser-local conversation history when idle
+  useEffect(() => {
+    if (isStreaming) return;
+    try {
+      if (messages.length > 0) {
+        window.localStorage.setItem(
+          CHAT_HISTORY_KEY,
+          JSON.stringify(messages.slice(-20))
+        );
+      } else {
+        window.localStorage.removeItem(CHAT_HISTORY_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [messages, isStreaming]);
+
+  // Prevent scroll chaining from chatbot container to background page
+  useEffect(() => {
+    if (!isOpen) return;
+    const panel = chatWindowRef.current;
+    if (!panel) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      const scrollEl = scrollRef.current;
+      if (!scrollEl || !scrollEl.contains(e.target as Node)) {
+        e.preventDefault();
+        return;
+      }
+      const { scrollTop, scrollHeight, clientHeight } = scrollEl;
+      const hasOverflow = scrollHeight > clientHeight + 1;
+      if (!hasOverflow) {
+        e.preventDefault();
+        return;
+      }
+      const atTop = scrollTop <= 0 && e.deltaY < 0;
+      const atBottom =
+        scrollTop + clientHeight >= scrollHeight - 1 && e.deltaY > 0;
+      if (atTop || atBottom) {
+        e.preventDefault();
+      }
+    };
+
+    panel.addEventListener("wheel", handleWheel, { passive: false });
+    return () => panel.removeEventListener("wheel", handleWheel);
+  }, [isOpen]);
+
+  // Lock background body scroll only on mobile full-screen overlay
+  useEffect(() => {
+    if (!isOpen || typeof window === "undefined") return;
+    if (window.innerWidth >= 640) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
   }, [isOpen]);
 
   const cancelRaf = useCallback(() => {
@@ -649,6 +743,7 @@ export function AskRahulAI() {
       <AnimatePresence>
         {isOpen && (
           <motion.section
+            ref={chatWindowRef}
             role="dialog"
             aria-modal="false"
             aria-label="Ask Rahul AI Chat"
@@ -664,7 +759,7 @@ export function AskRahulAI() {
                 : { opacity: 0, y: 16, scale: 0.98 }
             }
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className={`fixed z-50 flex flex-col overflow-hidden border border-[#FF7900]/35 bg-[#0B0F19] shadow-[0_24px_64px_rgba(0,0,0,0.85)] ${
+            className={`fixed z-50 flex flex-col overflow-hidden overscroll-contain border border-[#FF7900]/35 bg-[#0B0F19] shadow-[0_24px_64px_rgba(0,0,0,0.85)] ${
               isExpanded
                 ? "inset-0 sm:inset-6 sm:rounded-2xl"
                 : "inset-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[640px] sm:w-[460px] sm:rounded-2xl"
@@ -760,7 +855,7 @@ export function AskRahulAI() {
               <div
                 ref={scrollRef}
                 onScroll={updateScrollIndicators}
-                className="relative z-10 h-full space-y-5 overflow-y-auto scroll-auto px-4 py-5"
+                className="relative z-10 h-full space-y-5 overflow-y-auto overscroll-y-contain scroll-auto px-4 py-5 [touch-action:pan-y]"
               >
                 {messages.length === 0 ? (
                   <div className="space-y-5">
@@ -1040,8 +1135,8 @@ export function AskRahulAI() {
                       shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }
                     }
                     onClick={() => scrollToBottom("smooth")}
-                    aria-label="Scroll to bottom"
-                    title="Scroll to bottom"
+                    aria-label="Scroll to latest"
+                    title="Scroll to latest"
                     className="absolute bottom-3 right-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#FF7900]/70 bg-[#0E1424] text-[#FF7900] shadow-lg transition-colors hover:bg-[#FF7900] hover:text-[#0B0F19]"
                   >
                     <ArrowDown className="h-4 w-4" />
@@ -1067,6 +1162,71 @@ export function AskRahulAI() {
                   aria-label="Ask Rahul AI input"
                   className="max-h-32 min-h-[42px] flex-1 resize-none rounded-xl border border-white/12 bg-[#0B0F19] px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-[#FF7900] focus:outline-none sm:text-sm"
                 />
+
+                {speechSupported && !isStreaming && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const w = window as unknown as {
+                        SpeechRecognition?: new () => {
+                          lang: string;
+                          interimResults: boolean;
+                          onresult: (ev: {
+                            results: ArrayLike<ArrayLike<{ transcript: string }>>;
+                          }) => void;
+                          onerror: () => void;
+                          onend: () => void;
+                          start: () => void;
+                        };
+                        webkitSpeechRecognition?: new () => {
+                          lang: string;
+                          interimResults: boolean;
+                          onresult: (ev: {
+                            results: ArrayLike<ArrayLike<{ transcript: string }>>;
+                          }) => void;
+                          onerror: () => void;
+                          onend: () => void;
+                          start: () => void;
+                        };
+                      };
+                      const SpeechRec =
+                        w.SpeechRecognition || w.webkitSpeechRecognition;
+                      if (!SpeechRec || isListening) return;
+                      try {
+                        const recognition = new SpeechRec();
+                        recognition.lang = "en-US";
+                        recognition.interimResults = false;
+                        setIsListening(true);
+                        recognition.onresult = (ev) => {
+                          const transcript = ev.results?.[0]?.[0]?.transcript;
+                          if (transcript) {
+                            setInput((prev) =>
+                              prev ? `${prev} ${transcript}` : transcript
+                            );
+                          }
+                        };
+                        recognition.onerror = () => setIsListening(false);
+                        recognition.onend = () => setIsListening(false);
+                        recognition.start();
+                      } catch {
+                        setIsListening(false);
+                      }
+                    }}
+                    aria-label={isListening ? "Listening..." : "Voice input"}
+                    title={isListening ? "Listening..." : "Voice input"}
+                    className={`inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                      isListening
+                        ? "border-[#FF7900] bg-[#FF7900]/20 text-[#FF7900]"
+                        : "border-white/12 bg-[#0B0F19] text-slate-300 hover:border-[#FF7900] hover:text-[#FF7900]"
+                    }`}
+                  >
+                    {isListening ? (
+                      <MicOff className="h-4 w-4" />
+                    ) : (
+                      <Mic className="h-4 w-4" />
+                    )}
+                  </button>
+                )}
 
                 {isStreaming ? (
                   <button

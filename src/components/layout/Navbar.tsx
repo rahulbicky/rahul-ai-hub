@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Download, Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
@@ -89,6 +90,12 @@ export function Navbar() {
               </a>
             );
           })}
+          <Link
+            href="/profile"
+            className="rounded-full border border-[#FF7900]/35 bg-[#FF7900]/8 px-3.5 py-1.5 text-xs font-medium text-[#FF7900] transition-all hover:border-[#FF7900] hover:bg-[#FF7900]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
+          >
+            Academic Profile
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -187,6 +194,13 @@ export function Navbar() {
                     </a>
                   );
                 })}
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className="col-span-2 rounded-xl border border-[#FF7900]/40 bg-[#FF7900]/10 px-3 py-2.5 text-center text-sm font-semibold text-[#FF7900] transition-colors hover:border-[#FF7900]"
+                >
+                  Academic Profile
+                </Link>
               </nav>
 
               <div className="flex gap-2 border-t border-white/10 pt-3">

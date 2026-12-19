@@ -111,3 +111,31 @@ body {
   box-shadow: 0 0 8px rgba(255, 121, 0, 0.85);
   animation: cursor-blink 0.9s steps(2, start) infinite;
 }
+
+/* Scoped theme tokens for Personal Academic Website (/profile/*) */
+.academic-shell {
+  --acad-bg: #ffffff;
+  --acad-bg-alt: #f8fafc;
+  --acad-surface: #ffffff;
+  --acad-text: #0b132b;
+  --acad-text-body: #334155;
+  --acad-muted: #64748b;
+  --acad-border: #e2e8f0;
+  --acad-pill-bg: #fff7ed;
+  --acad-pill-text: #9a3412;
+  background-color: var(--acad-bg);
+  color: var(--acad-text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.academic-shell[data-theme="dark"] {
+  --acad-bg: #0b1120;
+  --acad-bg-alt: #0f172a;
+  --acad-surface: #111c33;
+  --acad-text: #f8fafc;
+  --acad-text-body: #cbd5e1;
+  --acad-muted: #94a3b8;
+  --acad-border: rgba(148, 163, 184, 0.2);
+  --acad-pill-bg: rgba(255, 121, 0, 0.14);
+  --acad-pill-text: #fdba74;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowUp, Download, Mail } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import {
@@ -47,6 +48,12 @@ export function Footer() {
                 {item.label}
               </a>
             ))}
+            <Link
+              href="/profile"
+              className="text-xs font-medium text-[#FF7900] transition-colors hover:underline"
+            >
+              Academic Profile
+            </Link>
           </nav>
 
           <div className="flex flex-wrap items-center gap-2.5">
