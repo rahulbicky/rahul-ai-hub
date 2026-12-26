@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { GlobalCommandPalette } from "@/components/layout/GlobalCommandPalette";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { siteConfig } from "@/data/site";
 import { SITE_URL } from "@/lib/site-url";
@@ -105,7 +106,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: JSON.stringify([personJsonLd, websiteJsonLd]),
           }}
         />
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          {children}
+          <GlobalCommandPalette />
+        </MotionProvider>
         <Analytics />
         <SpeedInsights />
       </body>

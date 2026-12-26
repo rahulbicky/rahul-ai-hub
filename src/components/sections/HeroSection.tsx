@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDownRight, FileText, Mail } from "lucide-react";
+import { ArrowDownRight, Briefcase, Download, FileText } from "lucide-react";
 import { CollegeLogo } from "@/components/ui/CollegeLogo";
 import { Container } from "@/components/ui/Container";
 import { ResumeModal } from "@/components/ui/ResumeModal";
@@ -41,7 +42,7 @@ export function HeroSection() {
             >
               <div className="inline-flex items-center gap-2 rounded-full border border-[#FF7900]/35 bg-[#FF7900]/10 px-3.5 py-1 text-xs font-medium text-[#FF7900]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#FF7900]" />
-                <span>Hi, I&apos;m</span>
+                <span>AI/ML Engineering • Agentic AI • Full-Stack Development</span>
               </div>
 
               <div className="space-y-2.5">
@@ -86,26 +87,36 @@ export function HeroSection() {
                   href="#projects"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF7900] to-[#FF4D00] px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-[0_8px_24px_rgba(255,121,0,0.28)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
                 >
-                  <span>View My Projects</span>
+                  <span>View Projects</span>
                   <ArrowDownRight className="h-4 w-4" />
                 </a>
+
+                <a
+                  href={siteConfig.resumeUrl}
+                  download="Rahul_Kumar_Resume.pdf"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FF7900]/45 bg-[#FF7900]/10 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:border-[#FF7900] hover:bg-[#FF7900]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
+                >
+                  <Download className="h-4 w-4 text-[#FF7900]" />
+                  <span>Download Resume</span>
+                </a>
+
+                <Link
+                  href="/recruiter"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-slate-100 transition-colors hover:border-[#FF7900]/60 hover:text-[#FF7900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
+                >
+                  <Briefcase className="h-4 w-4 text-[#FF7900]" />
+                  <span>Recruiter Hub</span>
+                </Link>
 
                 <button
                   type="button"
                   onClick={() => setResumeOpen(true)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FF7900]/45 bg-[#FF7900]/10 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:border-[#FF7900] hover:bg-[#FF7900]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
+                  aria-label="Preview Resume"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-xs font-medium text-slate-300 transition-colors hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
                 >
-                  <FileText className="h-4 w-4 text-[#FF7900]" />
-                  <span>View Resume</span>
+                  <FileText className="h-3.5 w-3.5 text-[#FF7900]" />
+                  <span>Preview</span>
                 </button>
-
-                <a
-                  href="#contact"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.03] px-5 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
-                >
-                  <Mail className="h-4 w-4 text-[#FF7900]" />
-                  <span>Get In Touch</span>
-                </a>
               </div>
 
               {/* Social Links + Compact Technology Badges */}

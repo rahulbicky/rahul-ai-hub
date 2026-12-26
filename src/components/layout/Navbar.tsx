@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Download, Menu, X } from "lucide-react";
+import { ChevronDown, Download, Menu, Search, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import {
   GitHubIcon,
@@ -16,8 +16,18 @@ import { siteConfig } from "@/data/site";
  * Sticky glassmorphic navigation bar with active section tracking,
  * real social links, Download CV button, and responsive mobile drawer.
  */
+const PLATFORM_HUBS = [
+  { label: "Recruiter Hub", href: "/recruiter" },
+  { label: "AI Resume Matcher", href: "/recruiter/match" },
+  { label: "AI Playground", href: "/playground" },
+  { label: "AI Research Lab", href: "/lab" },
+  { label: "Knowledge Graph", href: "/explore" },
+  { label: "Academic Profile", href: "/profile" },
+];
+
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hubsOpen, setHubsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("#home");
   const shouldReduceMotion = useReducedMotion();
 
@@ -90,15 +100,51 @@ export function Navbar() {
               </a>
             );
           })}
-          <Link
-            href="/profile"
-            className="rounded-full border border-[#FF7900]/35 bg-[#FF7900]/8 px-3.5 py-1.5 text-xs font-medium text-[#FF7900] transition-all hover:border-[#FF7900] hover:bg-[#FF7900]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
-          >
-            Academic Profile
-          </Link>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setHubsOpen((prev) => !prev)}
+              onBlur={(e) => {
+                if (!e.currentTarget.parentElement?.contains(e.relatedTarget)) {
+                  setHubsOpen(false);
+                }
+              }}
+              aria-expanded={hubsOpen}
+              className="inline-flex items-center gap-1 rounded-full border border-[#FF7900]/35 bg-[#FF7900]/8 px-3.5 py-1.5 text-xs font-medium text-[#FF7900] transition-all hover:border-[#FF7900] hover:bg-[#FF7900]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
+            >
+              <span>Platform</span>
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
+            {hubsOpen && (
+              <div className="absolute right-0 mt-2 w-52 rounded-xl border border-white/12 bg-[#0B0F19] p-1.5 shadow-2xl">
+                {PLATFORM_HUBS.map((hub) => (
+                  <Link
+                    key={hub.href}
+                    href={hub.href}
+                    onClick={() => setHubsOpen(false)}
+                    className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-200 transition-colors hover:bg-white/[0.06] hover:text-[#FF7900]"
+                  >
+                    {hub.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
         </nav>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent("open-command-palette"))
+            }
+            aria-label="Open command palette (Ctrl+K)"
+            title="Command Palette (Ctrl+K)"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 text-xs font-medium text-slate-300 transition-colors hover:border-[#FF7900]/60 hover:text-[#FF7900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span className="hidden font-mono text-[10px] sm:inline">⌘K</span>
+          </button>
           <a
             href={siteConfig.socials.githubUrl}
             target="_blank"
@@ -194,13 +240,16 @@ export function Navbar() {
                     </a>
                   );
                 })}
-                <Link
-                  href="/profile"
-                  onClick={() => setMobileOpen(false)}
-                  className="col-span-2 rounded-xl border border-[#FF7900]/40 bg-[#FF7900]/10 px-3 py-2.5 text-center text-sm font-semibold text-[#FF7900] transition-colors hover:border-[#FF7900]"
-                >
-                  Academic Profile
-                </Link>
+                {PLATFORM_HUBS.map((hub) => (
+                  <Link
+                    key={hub.href}
+                    href={hub.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-xl border border-[#FF7900]/35 bg-[#FF7900]/8 px-3 py-2.5 text-center text-xs font-semibold text-[#FF7900] transition-colors hover:border-[#FF7900]"
+                  >
+                    {hub.label}
+                  </Link>
+                ))}
               </nav>
 
               <div className="flex gap-2 border-t border-white/10 pt-3">

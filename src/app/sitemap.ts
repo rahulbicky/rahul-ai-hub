@@ -4,6 +4,11 @@ import { allProjects } from "@/data/projects";
 import { SITE_URL } from "@/lib/site-url";
 
 const ACADEMIC_ROUTES = [
+  { path: "/recruiter", priority: 0.9 },
+  { path: "/recruiter/match", priority: 0.85 },
+  { path: "/playground", priority: 0.9 },
+  { path: "/lab", priority: 0.85 },
+  { path: "/explore", priority: 0.85 },
   { path: "/profile", priority: 0.9 },
   { path: "/profile/about", priority: 0.8 },
   { path: "/profile/research", priority: 0.85 },

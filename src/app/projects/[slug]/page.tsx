@@ -16,6 +16,7 @@ import { AskRahulAI } from "@/components/chat/AskRahulAI";
 import { Footer } from "@/components/layout/Footer";
 import { ArchitectureDiagram } from "@/components/projects/ArchitectureDiagram";
 import { ScreenshotGallery } from "@/components/projects/ScreenshotGallery";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import { PortfolioIcon } from "@/components/ui/PortfolioIcon";
 import { GitHubIcon } from "@/components/ui/SocialIcons";
@@ -111,6 +112,14 @@ export default async function ProjectCaseStudyPage({
 
       <main className="relative z-10 flex-1 py-12 sm:py-16">
         <Container className="space-y-10">
+          <Breadcrumbs
+            variant="dark"
+            items={[
+              { label: "Portfolio", href: "/" },
+              { label: "Projects", href: "/#projects" },
+              { label: project.title, href: `/projects/${project.id}` },
+            ]}
+          />
           {/* Hero Header */}
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
@@ -148,6 +157,48 @@ export default async function ProjectCaseStudyPage({
                 </span>
               ))}
             </div>
+
+            {/* Compact System Card Strip */}
+            <dl className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
+              <div className="glass-panel rounded-xl border border-white/10 px-4 py-3">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                  Domain
+                </dt>
+                <dd className="mt-1 text-xs font-semibold text-white">
+                  {project.category === "ai-agents"
+                    ? "Agentic AI & RAG"
+                    : project.category === "fullstack-cloud"
+                      ? "Full-Stack & Cloud"
+                      : "ML & Analytics"}
+                </dd>
+              </div>
+              <div className="glass-panel rounded-xl border border-white/10 px-4 py-3">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                  Repository
+                </dt>
+                <dd className="mt-1 text-xs font-semibold text-white">
+                  {project.repoUrl ? "Public on GitHub" : "Private / Local"}
+                </dd>
+              </div>
+              <div className="glass-panel rounded-xl border border-white/10 px-4 py-3">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                  Deployment
+                </dt>
+                <dd className="mt-1 text-xs font-semibold text-white">
+                  {project.demoUrl ? "Live Demo Available" : "Case Study & Repo"}
+                </dd>
+              </div>
+              <div className="glass-panel rounded-xl border border-white/10 px-4 py-3">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                  Architecture
+                </dt>
+                <dd className="mt-1 text-xs font-semibold text-[#FF7900]">
+                  {project.architectureDiagram
+                    ? `${project.architectureDiagram.nodes.length} Interactive Nodes`
+                    : `${project.keyFeatures.length} Core Modules`}
+                </dd>
+              </div>
+            </dl>
           </div>
 
           {/* Screenshot Gallery */}

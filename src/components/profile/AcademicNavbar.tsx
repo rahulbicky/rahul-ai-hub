@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, Menu, Moon, Sun, X } from "lucide-react";
+import { Briefcase, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useAcademicTheme } from "./AcademicThemeProvider";
 import { academicProfileConfig } from "@/data/academic-profile";
 
@@ -73,6 +73,19 @@ export function AcademicNavbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent("open-command-palette"))
+            }
+            aria-label="Open command palette (Ctrl+K)"
+            title="Command Palette (Ctrl+K)"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 text-xs font-medium text-slate-200 transition-colors hover:border-[#FF7900] hover:text-[#FF7900] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900]"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span className="hidden font-mono text-[10px] sm:inline">⌘K</span>
+          </button>
+
           <Link
             href="/"
             aria-label="Back to Personal Portfolio"

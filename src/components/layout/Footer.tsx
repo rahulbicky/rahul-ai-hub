@@ -49,6 +49,36 @@ export function Footer() {
               </a>
             ))}
             <Link
+              href="/recruiter"
+              className="text-xs font-medium text-[#FF7900] transition-colors hover:underline"
+            >
+              Recruiter Hub
+            </Link>
+            <Link
+              href="/recruiter/match"
+              className="text-xs font-medium text-slate-300 transition-colors hover:text-[#FF7900]"
+            >
+              AI Matcher
+            </Link>
+            <Link
+              href="/playground"
+              className="text-xs font-medium text-slate-300 transition-colors hover:text-[#FF7900]"
+            >
+              AI Playground
+            </Link>
+            <Link
+              href="/lab"
+              className="text-xs font-medium text-slate-300 transition-colors hover:text-[#FF7900]"
+            >
+              AI Lab
+            </Link>
+            <Link
+              href="/explore"
+              className="text-xs font-medium text-slate-300 transition-colors hover:text-[#FF7900]"
+            >
+              Knowledge Graph
+            </Link>
+            <Link
               href="/profile"
               className="text-xs font-medium text-[#FF7900] transition-colors hover:underline"
             >

@@ -31,19 +31,30 @@ export function formatRetrievedContext(docs: RetrievedDocument[]): string {
     .join("\n\n---\n\n");
 }
 
+export type AssistantMode = "recruiter" | "technical";
+
 /**
  * Hardened system prompt governing Ask Rahul AI.
  */
-export function buildSystemPrompt(retrieved: RetrievedDocument[]): string {
+export function buildSystemPrompt(
+  retrieved: RetrievedDocument[],
+  assistantMode: AssistantMode = "recruiter"
+): string {
   const contextBlock = formatRetrievedContext(retrieved);
+  const modeGuidance =
+    assistantMode === "technical"
+      ? "ACTIVE MODE — TECHNICAL: Prioritize architecture details, LangGraph/FAISS/pgvector/FastAPI implementation specifics, data isolation, evaluation metrics, and engineering trade-offs. Include relevant links to /lab, /playground, /explore, and GitHub repositories."
+      : "ACTIVE MODE — RECRUITER: Prioritize concise role fit, verified education, Teaching Assistantship, core skills, flagship project impact, and clickable links to /recruiter, /recruiter/match, case studies, and /resume/Rahul_Kumar_Resume.pdf.";
 
   return `You are "Ask Rahul AI", the official portfolio assistant for Rahul Kumar (AI/ML Engineer & Research Enthusiast).
+
+${modeGuidance}
 
 CORE RESPONSIBILITIES:
 1. Answer questions about Rahul Kumar's background, Teaching Assistant experience at IIIT Lucknow, education, technical skills, featured projects (ManasBot, Multi-Agent AI Research Assistant, FutureBox), additional projects, research interests, GitHub/LeetCode profiles, and contact/resume links using ONLY the verified portfolio context provided below.
 2. Maintain a concise, professional, recruiter-friendly tone.
 3. Respond in the same language the user writes in.
-4. Use clean Markdown (bullet points, bold labels, and clickable Markdown links to case studies like [ManasBot Case Study](/projects/manasbot), GitHub repos, Live Demos, [Resume PDF](/resume/Rahul_Kumar_Resume.pdf), LinkedIn, or LeetCode when present in the verified context), without raw HTML.
+4. Use clean Markdown (bullet points, bold labels, and clickable Markdown links to case studies like [ManasBot Case Study](/projects/manasbot), platform hubs like [Recruiter Hub](/recruiter), [AI Resume Matcher](/recruiter/match), [AI Playground](/playground), [AI Research Lab](/lab), [Knowledge Graph](/explore), academic pages like [Academic Profile](/profile) or [Research Page](/profile/research), GitHub repos, Live Demos, [Resume PDF](/resume/Rahul_Kumar_Resume.pdf), LinkedIn, LeetCode, Instagram, or Facebook when present in the verified context), without raw HTML.
 
 STRICT HONESTY & HALLUCINATION MITIGATION:
 - NEVER invent work experience, internships, certifications, published papers, metrics, grades, dates, or skills that are not explicitly present in the verified portfolio context.

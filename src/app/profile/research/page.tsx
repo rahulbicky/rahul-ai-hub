@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Download, ExternalLink, FileText, FlaskConical } from "lucide-react";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { GitHubIcon } from "@/components/ui/SocialIcons";
 import { academicProfileConfig } from "@/data/academic-profile";
 import { SITE_URL } from "@/lib/site-url";
@@ -38,6 +39,12 @@ export default function AcademicResearchPage() {
     <div className="mx-auto max-w-6xl space-y-14 px-4 py-12 sm:px-6">
       {/* Overview & Research Interests */}
       <section className="space-y-4">
+        <Breadcrumbs
+          items={[
+            { label: "Academic Home", href: "/profile" },
+            { label: "Research", href: "/profile/research" },
+          ]}
+        />
         <p className="text-xs font-semibold uppercase tracking-wider text-[#FF7900]">
           Research &amp; Publications
         </p>
@@ -103,6 +110,13 @@ export default function AcademicResearchPage() {
               >
                 <span>Full Case Study</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-[#FF7900]" />
+              </Link>
+              <Link
+                href="/lab"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF7900] bg-[var(--acad-pill-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--acad-pill-text)] hover:bg-[#FF7900] hover:text-slate-950"
+              >
+                <span>AI Research Lab</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>

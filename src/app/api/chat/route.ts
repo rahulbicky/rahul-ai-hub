@@ -27,6 +27,7 @@ const ChatRequestSchema = z.object({
     .min(1, "At least one message is required.")
     .max(12, "Conversation history limit reached (max 12 messages)."),
   continueFromPartial: z.boolean().optional().default(false),
+  assistantMode: z.enum(["recruiter", "technical"]).optional().default("recruiter"),
 });
 
 /**
@@ -138,7 +139,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { messages, continueFromPartial } = parsed.data;
+  const { messages, continueFromPartial, assistantMode } = parsed.data;
   const totalChars = messages.reduce((sum, m) => sum + m.content.length, 0);
   if (totalChars > MAX_TOTAL_INPUT_CHARS) {
     return NextResponse.json(
@@ -273,7 +274,7 @@ export async function POST(request: Request) {
           label: "Generating response...",
         });
 
-        const systemPrompt = buildSystemPrompt(retrieved);
+        const systemPrompt = buildSystemPrompt(retrieved, assistantMode);
         const llmMessages: ChatTurn[] = continueFromPartial
           ? [
               ...messages,

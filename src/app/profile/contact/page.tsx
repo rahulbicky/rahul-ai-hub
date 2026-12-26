@@ -5,6 +5,7 @@ import { AcademicCodingProfiles } from "@/components/profile/AcademicCodingProfi
 import { AcademicResumeButton } from "@/components/profile/AcademicResumeButton";
 import { AcademicSiteSearch } from "@/components/profile/AcademicSiteSearch";
 import { SocialIconRow } from "@/components/profile/SocialIconRow";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { academicProfileConfig } from "@/data/academic-profile";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -30,6 +31,12 @@ export default function AcademicContactPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6">
       <header className="space-y-3">
+        <Breadcrumbs
+          items={[
+            { label: "Academic Home", href: "/profile" },
+            { label: "Contact", href: "/profile/contact" },
+          ]}
+        />
         <p className="text-xs font-semibold uppercase tracking-wider text-[#FF7900]">
           Connect &amp; Resources
         </p>

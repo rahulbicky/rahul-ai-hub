@@ -1,4 +1,5 @@
 import { aboutConfig } from "@/data/about";
+import { academicProfileConfig } from "@/data/academic-profile";
 import { educationItems } from "@/data/education";
 import { engineeringHighlights } from "@/data/engineering";
 import { allProjects } from "@/data/projects";
@@ -41,11 +42,45 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
     content: [
       `Name: ${siteConfig.name}`,
       `Role: ${siteConfig.title}`,
+      `Position: ${academicProfileConfig.position}`,
+      `Institution: ${academicProfileConfig.institution} (${academicProfileConfig.institutionShort})`,
+      `Department: ${academicProfileConfig.department}`,
+      `Programme: M.Sc. in ${academicProfileConfig.programme} (${academicProfileConfig.academicDuration})`,
       `Summary: ${siteConfig.description}`,
       ...aboutConfig.paragraphs,
+      `Career Objective: ${academicProfileConfig.careerObjective}`,
+      `Current Learning: ${academicProfileConfig.currentLearning.join("; ")}`,
       `Academic Experience: ${aboutConfig.experience.role} at ${aboutConfig.experience.organization} (${aboutConfig.experience.period}, ${aboutConfig.experience.location}) — ${aboutConfig.experience.highlights.join(" ")}`,
       `Accomplishment: ${aboutConfig.accomplishment.title} — ${aboutConfig.accomplishment.detail}`,
       `Capabilities: ${engineeringHighlights.map((c) => c.title).join(", ")}`,
+    ].join("\n"),
+  });
+
+  // 1b. Personal Academic Website (/profile)
+  docs.push({
+    id: "academic-website-profile",
+    title: "Personal Academic Website (/profile)",
+    category: "about",
+    sectionHref: "/profile",
+    keywords: [
+      "academic",
+      "profile",
+      "website",
+      "iiitl",
+      "iiit",
+      "lucknow",
+      "department",
+      "information",
+      "technology",
+      "blogs",
+      "gallery",
+      "updates",
+    ],
+    content: [
+      `Academic Website Home: /profile (${academicProfileConfig.seo.homeTitle})`,
+      `Academic Pages: About & Journey (/profile/about), Research & Publications (/profile/research), Projects & Live Applications (/profile/projects), Blogs (/profile/blogs), Photo Gallery (/profile/gallery), Contact & Profiles (/profile/contact)`,
+      `Engineering Platform Hubs: Recruiter Hub (/recruiter), AI Resume Matcher (/recruiter/match), AI Playground with 7 interactive ML/AI experiments (/playground), AI Research Lab (/lab), Interactive Knowledge Graph (/explore), Command Palette (Ctrl+K / Cmd+K)`,
+      `Latest Updates: ${academicProfileConfig.latestUpdates.map((u) => `[${u.category}] ${u.title} (${u.date}): ${u.description}`).join("; ")}`,
     ].join("\n"),
   });
 
@@ -186,7 +221,7 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
     id: "research-interests",
     title: "Research Interests & Exploration",
     category: "research",
-    sectionHref: "#research",
+    sectionHref: "/profile/research",
     keywords: [
       "research",
       "papers",
@@ -199,7 +234,9 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
       "explore",
     ],
     content: [
-      "Note: No formal published papers are listed yet; the following reflects active research interests and ongoing engineering exploration.",
+      `Research Areas: ${academicProfileConfig.researchInterests.join(", ")}`,
+      `Academic Research Page: /profile/research`,
+      "Note: No formal published journal or conference papers are listed yet; the following reflects active research interests and ongoing engineering exploration.",
       ...researchItems.map(
         (item) =>
           `${item.title} [${item.status}]: ${item.summary} (Tags: ${item.focusTags.join(", ")})`
@@ -228,13 +265,16 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
       "download",
       "hire",
       "connect",
+      "instagram",
+      "facebook",
     ],
     content: [
       `Email: ${siteConfig.socials.email}`,
-      `GitHub: ${siteConfig.socials.githubUrl}`,
-      `LinkedIn: ${siteConfig.socials.linkedinUrl}`,
-      `LeetCode: ${siteConfig.socials.leetcodeUrl}`,
-      `Resume PDF Download/Preview: ${siteConfig.resumeUrl}`,
+      `Academic Profile: /profile`,
+      `Academic Contact Page: /profile/contact`,
+      ...academicProfileConfig.socialPlatforms
+        .filter((p) => p.href.trim().length > 0 && p.id !== "email")
+        .map((p) => `${p.label}: ${p.href}`),
     ].join("\n"),
   });
 

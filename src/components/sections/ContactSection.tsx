@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import {
   AlertCircle,
+  Check,
+  Copy,
   Download,
   Eye,
   Info,
@@ -41,6 +43,17 @@ export function ContactSection() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [validatedNote, setValidatedNote] = useState<string | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(siteConfig.socials.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 1800);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -106,13 +119,29 @@ export function ContactSection() {
                   </p>
 
                   <div className="space-y-3 pt-1">
-                    <a
-                      href={`mailto:${siteConfig.socials.email}`}
-                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-slate-200 transition-colors hover:border-[#FF7900]/50 hover:text-white"
-                    >
-                      <Mail className="h-4 w-4 shrink-0 text-[#FF7900]" />
-                      <span className="truncate">{siteConfig.socials.email}</span>
-                    </a>
+                    <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-2 pl-3.5 text-sm text-slate-200 transition-colors hover:border-[#FF7900]/50">
+                      <a
+                        href={`mailto:${siteConfig.socials.email}`}
+                        className="flex min-w-0 flex-1 items-center gap-3 py-1.5 hover:text-white"
+                      >
+                        <Mail className="h-4 w-4 shrink-0 text-[#FF7900]" />
+                        <span className="truncate">{siteConfig.socials.email}</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        aria-label="Copy email address"
+                        title="Copy email address"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-[#FF7900]/60 hover:text-[#FF7900]"
+                      >
+                        {copiedEmail ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                        <span>{copiedEmail ? "Copied" : "Copy"}</span>
+                      </button>
+                    </div>
 
                     <a
                       href={siteConfig.socials.githubUrl}
@@ -277,10 +306,24 @@ export function ContactSection() {
                 {validatedNote && (
                   <div
                     role="status"
-                    className="flex items-start gap-2.5 rounded-xl border border-[#FF7900]/40 bg-[#FF7900]/10 p-3.5 text-xs leading-relaxed text-slate-200"
+                    className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#FF7900]/40 bg-[#FF7900]/10 p-3.5 text-xs leading-relaxed text-slate-200"
                   >
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7900]" />
-                    <span>{validatedNote}</span>
+                    <div className="flex items-start gap-2.5">
+                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7900]" />
+                      <span>{validatedNote}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#FF7900]/50 bg-[#0B0F19] px-2.5 py-1 text-[11px] font-medium text-white hover:border-[#FF7900] hover:text-[#FF7900]"
+                    >
+                      {copiedEmail ? (
+                        <Check className="h-3 w-3 text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                      <span>{copiedEmail ? "Email Copied" : "Copy Email"}</span>
+                    </button>
                   </div>
                 )}
 

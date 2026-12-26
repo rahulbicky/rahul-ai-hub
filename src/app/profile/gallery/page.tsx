@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AcademicGalleryView } from "@/components/profile/AcademicGalleryView";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { academicProfileConfig } from "@/data/academic-profile";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -25,6 +26,12 @@ export default function AcademicGalleryPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6">
       <header className="space-y-3">
+        <Breadcrumbs
+          items={[
+            { label: "Academic Home", href: "/profile" },
+            { label: "Gallery", href: "/profile/gallery" },
+          ]}
+        />
         <p className="text-xs font-semibold uppercase tracking-wider text-[#FF7900]">
           Campus &amp; Milestones
         </p>

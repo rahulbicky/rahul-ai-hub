@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Award, BookOpen, Briefcase, Compass, GraduationCap, Layers } from "lucide-react";
 import { AcademicResumeButton } from "@/components/profile/AcademicResumeButton";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { academicProfileConfig } from "@/data/academic-profile";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -28,6 +29,12 @@ export default function AcademicAboutPage() {
     <div className="mx-auto max-w-6xl space-y-14 px-4 py-12 sm:px-6">
       {/* Header & Biography */}
       <section className="space-y-4">
+        <Breadcrumbs
+          items={[
+            { label: "Academic Home", href: "/profile" },
+            { label: "About", href: "/profile/about" },
+          ]}
+        />
         <p className="text-xs font-semibold uppercase tracking-wider text-[#FF7900]">
           About Me &amp; Academic Journey
         </p>
