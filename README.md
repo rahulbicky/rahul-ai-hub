@@ -1,6 +1,8 @@
 # Rahul AI Hub — AI/ML Engineer Platform & Academic Website
 
-A production-ready **Next.js 16 (App Router)**, **TypeScript**, and **Tailwind CSS v4** personal AI engineering platform for **Rahul Kumar** (M.Sc. in Artificial Intelligence & Machine Learning, IIIT Lucknow), combining a recruiter-focused portfolio, an academic profile website, interactive AI tools, and **Ask Rahul AI**.
+Rahul AI Hub is an AI-powered personal engineering platform that combines a professional portfolio, academic research website, intelligent recruiter assistant, AI resume matcher, interactive knowledge graph, and an AI experimentation playground.
+
+Built using **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, and **Groq-powered LLM integration**, the platform demonstrates practical expertise in full-stack development, Agentic AI, RAG, reinforcement learning, API security, and production deployment for **Rahul Kumar** (M.Sc. in Artificial Intelligence & Machine Learning, IIIT Lucknow).
 
 ---
 

@@ -77,9 +77,10 @@ export function buildPortfolioKnowledgeBase(): KnowledgeDocument[] {
       "updates",
     ],
     content: [
+      `Platform Overview: Rahul AI Hub — AI-powered personal engineering platform built with Next.js, TypeScript, Tailwind CSS, and Groq LLM integration demonstrating Full-Stack Development, Agentic AI, RAG, Reinforcement Learning, API Security, and Production Deployment.`,
       `Academic Website Home: /profile (${academicProfileConfig.seo.homeTitle})`,
       `Academic Pages: About & Journey (/profile/about), Research & Publications (/profile/research), Projects & Live Applications (/profile/projects), Blogs (/profile/blogs), Photo Gallery (/profile/gallery), Contact & Profiles (/profile/contact)`,
-      `Engineering Platform Hubs: Recruiter Hub (/recruiter), AI Resume Matcher (/recruiter/match), AI Playground with 7 interactive ML/AI experiments (/playground), AI Research Lab (/lab), Interactive Knowledge Graph (/explore), Command Palette (Ctrl+K / Cmd+K)`,
+      `Engineering Platform Hubs: Recruiter Hub (/recruiter), AI Resume Matcher (/recruiter/match), AI Playground with 7 interactive ML/AI experiments including Sentiment, Claim Verification, RAG Simulator, Multi-Agent Simulation, Browser Q-Learning Gridworld, Summarizer, and Prompt Lab (/playground), AI Research Lab (/lab), Interactive Knowledge Graph (/explore), Global Command Palette (Ctrl+K / Cmd+K), and Ask Rahul AI Recruiter/Technical modes`,
       `Latest Updates: ${academicProfileConfig.latestUpdates.map((u) => `[${u.category}] ${u.title} (${u.date}): ${u.description}`).join("; ")}`,
     ].join("\n"),
   });

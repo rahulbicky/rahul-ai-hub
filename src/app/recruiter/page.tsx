@@ -79,7 +79,10 @@ export default function RecruiterHubPage() {
                 </h1>
 
                 <p className="max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                  {aboutConfig.paragraphs[0]} {aboutConfig.paragraphs[1]}
+                  {aboutConfig.paragraphs[0]} This Recruiter Hub brings together
+                  verified project evidence, production full-stack architecture,
+                  Agentic AI and RAG systems, API security, and an AI Resume
+                  Matcher to help hiring teams evaluate role fit quickly.
                 </p>
 
                 {/* Verified Availability Note */}

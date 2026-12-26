@@ -24,11 +24,11 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   title: {
-    default: "Rahul Kumar — AI/ML Engineer & Research Enthusiast",
+    default: "Rahul Kumar — Rahul AI Hub | AI/ML & Full-Stack Engineer",
     template: "%s | Rahul Kumar",
   },
   description:
-    "Portfolio of Rahul Kumar, AI/ML Engineer & Research Enthusiast pursuing M.Sc. in Artificial Intelligence and Machine Learning at IIIT Lucknow.",
+    "Rahul AI Hub — AI-powered personal engineering platform by Rahul Kumar (M.Sc. AI & ML, IIIT Lucknow), featuring Agentic AI, RAG, full-stack systems, Recruiter Hub, AI Playground, and academic research.",
   keywords: [
     "Rahul Kumar",
     "AI/ML Engineer",
@@ -47,16 +47,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: SITE_URL,
-    siteName: "Rahul Kumar — AI/ML Portfolio",
-    title: "Rahul Kumar — AI/ML Engineer & Research Enthusiast",
+    siteName: "Rahul AI Hub — Rahul Kumar",
+    title: "Rahul Kumar — Rahul AI Hub | AI/ML & Full-Stack Engineer",
     description:
-      "Passionate about building AI-powered solutions, exploring advanced machine learning, NLP and deploying real-world applications on the cloud.",
+      "AI-powered engineering platform showcasing Agentic AI, RAG, full-stack development, reinforcement learning, Recruiter Hub, and academic research.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Rahul Kumar — AI/ML Engineer & Research Enthusiast",
+    title: "Rahul Kumar — Rahul AI Hub | AI/ML & Full-Stack Engineer",
     description:
-      "AI/ML Engineer & Research Enthusiast pursuing M.Sc. in AI & ML at IIIT Lucknow.",
+      "M.Sc. AI & ML at IIIT Lucknow — Agentic AI, RAG, Full-Stack Development, AI Playground, and Recruiter Hub.",
   },
   robots: {
     index: true,
