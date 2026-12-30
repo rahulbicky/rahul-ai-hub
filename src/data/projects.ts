@@ -441,36 +441,82 @@ export const allProjects: ProjectItem[] = [
   },
   {
     id: "ecommerce-bi-analytics",
-    title: "E-Commerce Business Intelligence",
+    title: "AI-Powered E-Commerce Intelligence Platform",
     icon: "barChart",
-    tagline: "SQL + Python ETL & Power BI Analytics",
-    badge: null,
+    tagline: "Indexed MySQL Warehouse, ML Forecasting & LangGraph Text-to-SQL",
+    badge: "Featured Project",
     category: "ml-analytics",
     isFlagship: false,
     isFeatured: false,
     description:
-      "End-to-end analytics pipeline loading raw CSV datasets into normalized MySQL tables with data-quality checks, SQL window-function analysis, and a Power BI dashboard.",
+      "End-to-end analytics and AI intelligence platform with an indexed MySQL data warehouse analyzing 98K+ orders, 94K+ customers, and R$15.74M revenue, paired with ML segmentation/forecasting, a 7-page React/FastAPI dashboard, Power BI reports, and a LangGraph Text-to-SQL assistant.",
     problemStatement:
-      "Raw e-commerce CSV exports contain quality issues and require normalized relational modeling to answer revenue, customer, and product trend questions.",
+      "Raw e-commerce datasets require reliable ETL, fast analytical querying, demand forecasting, and safe natural-language querying without SQL injection or unverified numerical hallucinations.",
     proposedSolution:
-      "A Python ETL pipeline validating and loading CSVs into MySQL, answering 15 analytical business questions with joins, CTEs, and window functions, visualized in Power BI.",
+      "Engineered automated Python ETL into an indexed MySQL warehouse, built RFM K-Means, PCA, SARIMAX, and FP-Growth recommendation models, and exposed a 7-page React/FastAPI UI with a LangGraph Text-to-SQL assistant featuring numerical verification and response caching.",
+    architectureSummary:
+      "7-page React + Recharts/Plotly frontend backed by FastAPI REST endpoints and a LangGraph + Groq Text-to-SQL assistant querying an indexed MySQL warehouse alongside Power BI DAX reports.",
     keyFeatures: [
-      "Automated Python CSV-to-MySQL ingestion with data-quality checks",
-      "15 business queries solved via SQL joins, CTEs, and window functions",
-      "Interactive Power BI dashboard for revenue, customer, and product trends",
+      "ETL pipelines and indexed MySQL warehouse analyzing 98K+ orders, 94K+ customers, and R$15.74M revenue",
+      "RFM K-Means customer segmentation, PCA, SARIMAX time-series forecasting, and FP-Growth category recommendations",
+      "7-page React/FastAPI dashboard, Power BI reports, and LangGraph AI assistant with secure Text-to-SQL, numerical verification, and caching",
+    ],
+    verifiedResults: [
+      "Achieved sub-7 ms benchmarked analytics API latency on indexed MySQL warehouse queries",
+      "SARIMAX demand forecasting achieved 19.48% daily WAPE",
+      "Category recommendation pipeline achieved 38.80% Hit Rate@5",
+      "Verified with 38 automated tests passing",
     ],
     tags: [
       "Python",
-      "Pandas",
       "MySQL",
-      "SQL",
+      "FastAPI",
+      "React",
       "Power BI",
-      "Matplotlib",
-      "Seaborn",
+      "Scikit-learn",
+      "LangGraph",
+      "Groq",
     ],
     screenshots: [],
-    repoUrl: null,
+    repoUrl: "https://github.com/rahulbicky",
     demoUrl: null,
+  },
+  {
+    id: "rahul-ai-hub",
+    title: "Rahul AI Hub: AI-Powered Engineering Platform",
+    icon: "sparkles",
+    tagline: "Next.js AI Engineering Platform, Recruiter Matcher & AI Playground",
+    badge: "Featured Project",
+    category: "ai-agents",
+    isFlagship: false,
+    isFeatured: false,
+    description:
+      "AI-powered personal engineering platform combining a professional portfolio, academic research website, Recruiter Hub, Groq-powered AI Resume Matcher, RAG assistant (Ask Rahul AI), interactive knowledge graph, and a 7-experiment AI Playground.",
+    problemStatement:
+      "Static portfolios rarely demonstrate live AI engineering, structured LLM evaluation, API security, and interactive experimentation in one cohesive production system.",
+    proposedSolution:
+      "Built a Next.js App Router + TypeScript platform integrating Groq SSE streaming, hybrid RAG retrieval, Zod-validated AI endpoints with rate limiting, browser-side Q-Learning, and dedicated Recruiter and Academic hubs.",
+    architectureSummary:
+      "Next.js 16 (App Router, Turbopack) + Tailwind CSS v4 frontend with lazy-loaded AI Playground, SVG Knowledge Graph, and Command Palette; server-side Groq API routes protected by Zod, Origin checks, and Upstash/in-memory rate limiting.",
+    keyFeatures: [
+      "Recruiter Hub, Groq-powered AI Resume Matcher, RAG assistant (Ask Rahul AI), and interactive Knowledge Graph",
+      "7 interactive AI experiments covering Q-Learning Gridworld, RAG simulation, claim verification, and prompt engineering",
+      "29 production routes on Vercel with API validation, rate limiting, and 11 passing regression tests",
+    ],
+    verifiedResults: [
+      "Deployed on Vercel with 29 routes and 11 passing automated regression tests",
+    ],
+    tags: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Groq",
+      "RAG",
+      "Vercel",
+    ],
+    screenshots: [],
+    repoUrl: "https://github.com/rahulbicky/rahul-ai-hub",
+    demoUrl: "https://rahul-ai-hub.vercel.app",
   },
 ];
 

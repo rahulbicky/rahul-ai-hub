@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -108,6 +109,26 @@ export default function RecruiterHubPage() {
               </div>
 
               <div className="space-y-4 rounded-2xl border border-white/10 bg-[#0B0F19]/85 p-5 lg:col-span-4">
+                <div className="flex items-center gap-3.5 border-b border-white/10 pb-3.5">
+                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-[#FF7900]/70 bg-[#06080f]">
+                    <Image
+                      src={siteConfig.profileImage}
+                      alt={siteConfig.name}
+                      fill
+                      sizes="56px"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-white">
+                      {siteConfig.name}
+                    </p>
+                    <p className="text-[11px] text-[#FF7900]">
+                      M.Sc. AI &amp; ML • Teaching Assistant
+                    </p>
+                  </div>
+                </div>
+
                 <div className="flex items-center gap-3">
                   <CollegeLogo
                     logoPath={siteConfig.college.logoPath}

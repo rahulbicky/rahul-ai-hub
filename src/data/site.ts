@@ -7,8 +7,8 @@ export const siteConfig: SiteConfig = {
   shortBrand: "RK",
   title: "AI/ML Engineer | Full Stack Developer | AI Research Enthusiast",
   description:
-    "Building intelligent AI systems, modern web applications, scalable backend solutions, and cloud-powered applications to solve real-world problems.",
-  profileImage: "/images/profile-portrait.png",
+    "M.Sc. AI & ML student at IIIT Lucknow building end-to-end AI products, multi-agent systems, RAG pipelines, and scalable full-stack applications.",
+  profileImage: "/images/rahul-professional.webp",
   resumeUrl: "/resume/Rahul_Kumar_Resume.pdf",
   socials: {
     email: "rahulkr18499@gmail.com",

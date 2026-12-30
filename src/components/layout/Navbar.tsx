@@ -82,7 +82,7 @@ export function Navbar() {
 
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-1.5 lg:flex"
         >
           {siteConfig.navItems.map((item) => {
             const isActive = activeSection === item.href;
@@ -90,7 +90,7 @@ export function Navbar() {
               <a
                 key={item.label}
                 href={item.href}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900] ${
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7900] ${
                   isActive
                     ? "border border-[#FF7900]/55 bg-[#FF7900]/12 text-[#FF7900]"
                     : "border border-transparent text-slate-300 hover:bg-white/[0.04] hover:text-white"

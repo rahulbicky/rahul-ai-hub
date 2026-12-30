@@ -12,7 +12,7 @@ function readProjectFile(relPath) {
 test("required public assets exist on disk", () => {
   const requiredFiles = [
     "public/resume/Rahul_Kumar_Resume.pdf",
-    "public/images/profile-portrait.png",
+    "public/images/rahul-professional.webp",
     "public/images/iiit-lucknow-campus.jpg",
     "public/images/iiit-lucknow-logo.png",
     "public/images/chat-background.webp",
@@ -91,11 +91,11 @@ test("prompt injection patterns and Markdown URL sanitization rules are enforced
   assert.ok(!blogSrc.includes("dangerouslySetInnerHTML"));
 });
 
-test("security headers include resume cache-control and CSP report-only", () => {
+test("security headers include resume cache-control and enforced CSP", () => {
   const nextCfg = readProjectFile("next.config.ts");
   assert.match(nextCfg, /\/resume\/:path\*/);
   assert.match(nextCfg, /no-cache, must-revalidate/);
-  assert.match(nextCfg, /Content-Security-Policy-Report-Only/);
+  assert.match(nextCfg, /Content-Security-Policy/);
 });
 
 test("robots.ts disallows /profile/admin and /api/ and sitemap.ts covers academic routes", () => {
@@ -172,4 +172,11 @@ test("Ask Rahul AI supports Recruiter and Technical modes and case studies inclu
   assert.match(chatApiSrc, /assistantMode/);
   assert.match(promptSrc, /ACTIVE MODE — TECHNICAL/);
   assert.match(caseStudySrc, /Compact System Card Strip/);
+});
+
+test("projects data includes Rahul AI Hub and upgraded E-Commerce Intelligence Platform", () => {
+  const projSrc = readProjectFile("src/data/projects.ts");
+  assert.match(projSrc, /id:\s*"rahul-ai-hub"/);
+  assert.match(projSrc, /AI-Powered E-Commerce Intelligence Platform/);
+  assert.match(projSrc, /19\.48% daily WAPE/);
 });

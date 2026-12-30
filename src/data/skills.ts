@@ -15,11 +15,11 @@ export const skillGroups: SkillGroup[] = [
     icon: "cpu",
     accent: "orange",
     skills: [
-      { name: "Python", icon: "code" },
-      { name: "Machine Learning", icon: "cpu" },
-      { name: "Scikit-learn", icon: "workflow" },
-      { name: "XGBoost", icon: "barChart" },
-      { name: "Pandas & NumPy", icon: "barChart" },
+      { name: "Python & C++", icon: "code" },
+      { name: "Scikit-learn & PyTorch", icon: "workflow" },
+      { name: "RFM, K-Means & PCA", icon: "cpu" },
+      { name: "SARIMAX & FP-Growth", icon: "barChart" },
+      { name: "Pandas, NumPy & ETL", icon: "barChart" },
     ],
   },
   {
@@ -57,10 +57,10 @@ export const skillGroups: SkillGroup[] = [
     icon: "bot",
     accent: "orange",
     skills: [
-      { name: "Large Language Models", icon: "bot" },
+      { name: "Large Language Models & Groq", icon: "bot" },
       { name: "LangGraph & LangChain", icon: "workflow" },
-      { name: "Multi-Agent Orchestration", icon: "layers" },
-      { name: "RAG Pipelines", icon: "layers" },
+      { name: "Agentic AI & Multi-Agent", icon: "layers" },
+      { name: "RAG & Text-to-SQL", icon: "layers" },
       { name: "Prompt Engineering & MCP", icon: "terminal" },
     ],
   },
@@ -78,11 +78,11 @@ export const skillGroups: SkillGroup[] = [
     icon: "globe",
     accent: "cyan",
     skills: [
-      { name: "React", icon: "layers" },
-      { name: "Next.js", icon: "globe" },
-      { name: "TypeScript", icon: "terminal" },
-      { name: "JavaScript", icon: "code" },
+      { name: "React.js & Next.js", icon: "globe" },
+      { name: "TypeScript & JavaScript", icon: "terminal" },
       { name: "Tailwind CSS & HTML/CSS", icon: "box" },
+      { name: "Recharts & Plotly", icon: "barChart" },
+      { name: "Streamlit", icon: "layers" },
     ],
   },
   {
@@ -121,10 +121,10 @@ export const skillGroups: SkillGroup[] = [
     accent: "pink",
     skills: [
       { name: "PostgreSQL & pgvector", icon: "database" },
-      { name: "MySQL", icon: "database" },
+      { name: "MySQL & SQLite", icon: "database" },
       { name: "FAISS Vector Search", icon: "brain" },
-      { name: "SQLite (WAL)", icon: "database" },
-      { name: "SQL (CTEs & Window Fn)", icon: "terminal" },
+      { name: "Data Warehousing", icon: "database" },
+      { name: "SQL & Query Optimization", icon: "terminal" },
     ],
   },
   {
@@ -164,9 +164,9 @@ export const skillGroups: SkillGroup[] = [
     skills: [
       { name: "Git & GitHub", icon: "gitBranch" },
       { name: "Power BI & DAX", icon: "barChart" },
-      { name: "Matplotlib & Seaborn", icon: "barChart" },
-      { name: "Streamlit", icon: "layers" },
-      { name: "Pytest", icon: "shield" },
+      { name: "Pytest & Vitest", icon: "shield" },
+      { name: "Jupyter Notebook", icon: "terminal" },
+      { name: "DSA, OOP, DBMS & OS", icon: "cpu" },
     ],
   },
 ];

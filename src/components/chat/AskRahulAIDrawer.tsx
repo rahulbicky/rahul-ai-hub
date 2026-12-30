@@ -762,7 +762,7 @@ export function AskRahulAIDrawer({ isOpen, onClose }: AskRahulAIDrawerProps) {
               <div className="flex min-w-0 items-center gap-3">
                 <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-[#FF7900]/65 bg-[#0B0F19]">
                   <Image
-                    src="/images/profile-portrait.png"
+                    src="/images/rahul-professional.webp"
                     alt="Rahul Kumar avatar"
                     fill
                     sizes="36px"
@@ -893,7 +893,7 @@ export function AskRahulAIDrawer({ isOpen, onClose }: AskRahulAIDrawerProps) {
                       <div className="flex items-center gap-3">
                         <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#FF7900]/60 bg-[#0B0F19]">
                           <Image
-                            src="/images/profile-portrait.png"
+                            src="/images/rahul-professional.webp"
                             alt="Rahul Kumar"
                             fill
                             sizes="44px"
@@ -965,7 +965,7 @@ export function AskRahulAIDrawer({ isOpen, onClose }: AskRahulAIDrawerProps) {
                           {!isUser && (
                             <div className="relative mt-0.5 h-7 w-7 shrink-0 overflow-hidden rounded-full border border-[#FF7900]/50 bg-[#0B0F19]">
                               <Image
-                                src="/images/profile-portrait.png"
+                                src="/images/rahul-professional.webp"
                                 alt="Rahul AI"
                                 fill
                                 sizes="28px"
